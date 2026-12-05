@@ -5385,7 +5385,7 @@ void SourceView::SelectFrameCB (Widget w, XtPointer, XtPointer call_data)
 void SourceView::refresh_stack_frames()
 {
     // Allow unlimited time to find out where we are
-    string where_s = gdb_question(gdb->where_command(), -1, true);
+    string where_s = gdb_question(gdb->where_command(), -1);
     if (where_s == NO_GDB_ANSWER)
         where_s = "No stack.";
     process_where(where_s);

@@ -124,7 +124,7 @@ void GDBAgent_GDB::cut_off_prompt(string& answer) const
     if (recording() && answer.contains('>', -1))
     {
         answer = answer.before('>', -1);
-	return;
+	    return;
     }
 
     answer = answer.before('(', -1);
@@ -134,13 +134,10 @@ string GDBAgent_GDB::print_command(const char *expr, bool internal) const
 {
     string cmd;
 
-    if (internal && has_output_command())
+    if (internal)
 	cmd = "output";
     else
 	cmd = "print";
-
-    if (has_print_r_option())
-	cmd += " -r";
 
     if (strlen(expr) != 0) {
 	cmd += ' ';

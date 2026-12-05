@@ -232,7 +232,7 @@ static string gdbHelp(string original_command)
 	string& all_help = help_cache["<ALL>"];
 	if (all_help == NO_GDB_ANSWER || all_help.empty())
 	{
-	    all_help = gdb_question("help", -1, true);
+	    all_help = gdb_question("help", -1);
 	    if (all_help == NO_GDB_ANSWER)
 		return NO_GDB_ANSWER; // try again later
 
@@ -266,7 +266,7 @@ static string gdbHelp(string original_command)
 	else
 	    help_command = "help " + command;
 
-	help = gdb_question(help_command, help_timeout, true);
+	help = gdb_question(help_command, help_timeout);
     }
 
     strip_space(help);

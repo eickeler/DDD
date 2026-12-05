@@ -226,32 +226,6 @@ public:
     int      n_refresh_data;	       // # of data displays to refresh
     int      n_refresh_user;	       // # of user displays to refresh
 
-    bool     config_frame;	       // try 'frame'
-    bool     config_func;	       // try 'func'
-    bool     config_file;              // try 'file'
-    bool     config_run_io;	       // try 'dbxenv run_io'
-    bool     config_print_r;	       // try 'print -r'
-    bool     config_where_h;	       // try 'where -h'
-    bool     config_display;	       // try 'display'
-    bool     config_clear;	       // try 'clear'
-    bool     config_handler;	       // try 'help handler'
-    bool     config_attach;	       // try 'help attach'
-    bool     config_addproc;	       // try 'help addproc'
-    bool     config_pwd;	       // try 'pwd'
-    bool     config_setenv;	       // try 'help setenv'
-    bool     config_edit;	       // try 'help edit'
-    bool     config_make;	       // try 'help make'
-    bool     config_regs;	       // try 'help regs'
-    bool     config_named_values;      // try 'print "ddd"'
-    bool     config_when_semicolon;    // try 'help when'
-    bool     config_delete_comma;      // try 'delete 4711 4712'
-    bool     config_err_redirection;   // try 'help run'
-    bool     config_givenfile;         // try 'help givenfile'
-    bool     config_cont_sig;          // try 'help cont'
-    bool     config_examine;           // try 'help examine'
-    bool     config_rerun;             // try 'help rerun'
-    bool     config_xdb;	       // try XDB settings
-    bool     config_output;            // try 'output'
     bool     config_program_language;  // try 'show language'
     bool     config_gdb_version;       // try 'show version'
 
@@ -285,32 +259,6 @@ public:
 	  n_refresh_data(0),
 	  n_refresh_user(0),
 
-	  config_frame(false),
-	  config_func(false),
-	  config_file(false),
-	  config_run_io(false),
-	  config_print_r(false),
-	  config_where_h(false),
-	  config_display(false),
-	  config_clear(false),
-	  config_handler(false),
-	  config_attach(false),
-	  config_addproc(false),
-	  config_pwd(false),
-	  config_setenv(false),
-	  config_edit(false),
-	  config_make(false),
-	  config_regs(false),
-	  config_named_values(false),
-	  config_when_semicolon(false),
-	  config_delete_comma(false),
-	  config_err_redirection(false),
-	  config_givenfile(false),
-	  config_cont_sig(false),
-	  config_examine(false),
-	  config_rerun(false),
-	  config_xdb(false),
-	  config_output(false),
 	  config_program_language(false),
 	  config_gdb_version(false),
 
@@ -461,8 +409,6 @@ void start_gdb()
 	cmds.push_back("list");		// But works just fine after a `list'.
 	cmds.push_back("info line");
 	extra_data->refresh_initial_line = true;
-	cmds.push_back("output " + print_cookie);
-	extra_data->config_output = true;
 	cmds.push_back("show language");
 	extra_data->config_program_language = true;
 	cmds.push_back("show version");
@@ -1292,7 +1238,7 @@ void send_gdb_command(string cmd,
 	!gdb->has_frame_command() && 
 	gdb->type() != JDB)
     {
-	// We have a backtrace window open, but DBX has no ``frame''
+	// We have a backtrace window open, but Perl has no ``frame''
 	// command to set the selected frame.  Use this hack instead.
 	string arg_s = cmd.after(rxblanks_or_tabs);
 
@@ -1380,32 +1326,6 @@ void send_gdb_command(string cmd,
     VoidArray dummy;
 
     assert(extra_data->n_init == 0);
-    assert(!extra_data->config_frame);
-    assert(!extra_data->config_func);
-    assert(!extra_data->config_file);
-    assert(!extra_data->config_run_io);
-    assert(!extra_data->config_print_r);
-    assert(!extra_data->config_where_h);
-    assert(!extra_data->config_display);
-    assert(!extra_data->config_clear);
-    assert(!extra_data->config_handler);
-    assert(!extra_data->config_attach);
-    assert(!extra_data->config_addproc);
-    assert(!extra_data->config_pwd);
-    assert(!extra_data->config_setenv);
-    assert(!extra_data->config_edit);
-    assert(!extra_data->config_make);
-    assert(!extra_data->config_regs);
-    assert(!extra_data->config_named_values);
-    assert(!extra_data->config_when_semicolon);
-    assert(!extra_data->config_delete_comma);
-    assert(!extra_data->config_err_redirection);
-    assert(!extra_data->config_givenfile);
-    assert(!extra_data->config_cont_sig);
-    assert(!extra_data->config_examine);
-    assert(!extra_data->config_rerun);
-    assert(!extra_data->config_xdb);
-    assert(!extra_data->config_output);
     assert(!extra_data->config_program_language);
     assert(!extra_data->config_gdb_version);
 
@@ -1531,9 +1451,7 @@ void send_gdb_command(string cmd,
     {
 	// Instead of DDD `graph' commands, we send a `func', `frame'
 	// or `where' command to get the current scope.
-	if (gdb->has_func_command())
-	    cmd = gdb->func_command();
-	else if (gdb->has_frame_command())
+	if (gdb->has_frame_command())
 	    cmd = gdb->frame_command();
 	else
 	    cmd = gdb->where_command();
@@ -1708,11 +1626,6 @@ static void partial_answer_received(const string& answer, void *data)
 // Answer is complete
 //-----------------------------------------------------------------------------
 
-// These two are required for the DBX `file' command.
-// DBX does not issue file names when stopping, so use these instead.
-static string last_pos_found;	// Last position found
-static bool last_new_exec_pos;	// True if last command was new exec position
-static bool last_new_frame_pos;	// True if last command was new frame position
 
 // Return current JDB frame; 0 if none
 inline int jdb_frame()
@@ -1878,7 +1791,6 @@ static void command_completed(void *data)
 	    data_disp->process_scope(func);
 	}
 
-	last_pos_found = pos;
 	tty_full_name(pos);
 
 	if (!pos.contains(':') && !func.empty())
@@ -1904,9 +1816,6 @@ static void command_completed(void *data)
 	    if (!file.empty())
 		pos = file + ':' + pos;
 	}
-
-	last_new_exec_pos =  cmd_data->new_exec_pos;
-	last_new_frame_pos = cmd_data->new_frame_pos;
 
 	if (gdb->type() == JDB && jdb_frame() > 1)
 	{
@@ -2083,10 +1992,7 @@ static bool handle_graph_cmd(string& cmd, const string& where_answer,
 			     bool verbose, bool do_prompt)
 {
     string scope;
-    if (gdb->has_func_command())
-	scope = where_answer.before('\n'); // `func' output
-    else
-	scope = get_scope(where_answer); // `where' or `frame' output
+    scope = get_scope(where_answer); // `where' or `frame' output
 
     cmd = cmd.after("graph ");
     if (is_display_cmd(cmd) || cmd.contains("plot", 0))
@@ -2373,154 +2279,6 @@ static void process_batch(const string& answer, void *)
     // std::cerr << answer;
 }
 
-static void process_config_frame(const string& answer)
-{
-    gdb->has_frame_command(is_known_command(answer));
-}
-
-static void process_config_func(const string& answer)
-{
-    gdb->has_func_command(is_known_command(answer));
-}
-
-static void process_config_file(const string& answer)
-{
-    gdb->has_file_command(is_known_command(answer));
-}
-
-static void process_config_run_io(const string& answer)
-{
-    gdb->has_run_io_command(is_known_command(answer));
-}
-
-static void process_config_print_r(const string& answer)
-{
-    gdb->has_print_r_option(is_known_command(answer) 
-			    && answer.contains(print_cookie));
-}
-
-static void process_config_output(const string& answer)
-{
-    gdb->has_output_command(is_known_command(answer) 
-			    && answer.contains(print_cookie));
-}
-
-static void process_config_where_h(const string& answer)
-{
-    gdb->has_where_h_option(is_known_command(answer));
-}
-
-static void process_config_display(const string& answer)
-{
-    gdb->has_display_command(is_known_command(answer));
-}
-
-static void process_config_clear(const string& answer)
-{
-    gdb->has_clear_command(is_known_command(answer));
-}
-
-static void process_config_handler(const string& answer)
-{
-    gdb->has_handler_command(is_known_command(answer));
-}
-
-static void process_config_attach(const string& answer)
-{
-    gdb->has_attach_command(is_known_command(answer));
-}
-
-static void process_config_addproc(const string& answer)
-{
-    gdb->has_addproc_command(is_known_command(answer));
-}
-
-static void process_config_pwd(const string& answer)
-{
-    gdb->has_pwd_command(is_known_command(answer));
-}
-
-static void process_config_setenv(const string& answer)
-{
-    gdb->has_setenv_command(is_known_command(answer));
-}
-
-static void process_config_edit(const string& answer)
-{
-    gdb->has_edit_command(is_known_command(answer));
-}
-
-static void process_config_make(const string& answer)
-{
-    gdb->has_make_command(is_known_command(answer));
-}
-
-static void process_config_regs(const string& answer)
-{
-    gdb->has_regs_command(is_known_command(answer));
-}
-
-static void process_config_named_values(const string& answer)
-{
-    // SUN DBX 4.0 issues "DDD" on `print -r "DDD"', but has named
-    // values anyway.  Work around this.
-    gdb->has_named_values(gdb->has_print_r_option() 
-			  || answer.contains(" = "));
-}
-
-static void process_config_when_semicolon(const string& answer)
-{
-    gdb->has_when_command(is_known_command(answer));
-#if RUNTIME_REGEX
-    static regex rxsemicolon_and_brace("; *[}]");
-#endif
-    gdb->has_when_semicolon(answer.contains(rxsemicolon_and_brace));
-}
-
-static void process_config_delete_comma(const string& answer)
-{
-    gdb->wants_delete_comma(!is_known_command(answer));
-}
-
-static void process_config_err_redirection(const string& answer)
-{
-    gdb->has_err_redirection(answer.contains(">&"));
-
-    // If `help run' contains `with the current arguments', then `run'
-    // without args uses the current args.  Hence, `rerun' without
-    // args must run the program without args.  SUN DBX feature.
-    gdb->rerun_clears_args(answer.contains("with the current arg"));
-}
-
-static void process_config_givenfile(const string& answer)
-{
-    gdb->has_givenfile_command(is_known_command(answer));
-}
-
-static void process_config_cont_sig(const string& answer)
-{
-    gdb->has_cont_sig_command(answer.contains("[sig "));
-}
-
-static void process_config_examine(const string& answer)
-{
-    gdb->has_examine_command(is_known_command(answer));
-}
-
-static void process_config_rerun(const string& answer)
-{
-    gdb->has_rerun_command(is_known_command(answer));
-}
-
-static void process_config_tm(const string& answer)
-{
-    // If the `tm' command we just sent SUSPENDED macros instead of
-    // ACTIVATING them, we sent another `tm' in order to re-activate
-    // them.
-    if (answer.contains("SUSPENDED"))
-	gdb_question("tm", 0);
-}
-
 static void process_config_program_language(const string& lang)
 {
     gdb->program_language(lang);
@@ -2651,85 +2409,6 @@ static void extra_completed (std::vector<string>& answers,
             break;
 	}
     }
-
-    // Make sure XDB understands macros
-    if (extra_data->config_xdb)
-	process_config_tm(answers[qu_count++]);
-
-    if (extra_data->config_frame)
-	process_config_frame(answers[qu_count++]);
-
-    if (extra_data->config_func)
-	process_config_func(answers[qu_count++]);
-
-    if (extra_data->config_file)
-	process_config_file(answers[qu_count++]);
-
-    if (extra_data->config_run_io)
-	process_config_run_io(answers[qu_count++]);
-
-    if (extra_data->config_print_r)
-	process_config_print_r(answers[qu_count++]);
-
-    if (extra_data->config_where_h)
-	process_config_where_h(answers[qu_count++]);
-
-    if (extra_data->config_display)
-	process_config_display(answers[qu_count++]);
-
-    if (extra_data->config_clear)
-	process_config_clear(answers[qu_count++]);
-
-    if (extra_data->config_handler)
-	process_config_handler(answers[qu_count++]);
-
-    if (extra_data->config_attach)
-	process_config_attach(answers[qu_count++]);
-
-    if (extra_data->config_addproc)
-	process_config_addproc(answers[qu_count++]);
-
-    if (extra_data->config_pwd)
-	process_config_pwd(answers[qu_count++]);
-
-    if (extra_data->config_setenv)
-	process_config_setenv(answers[qu_count++]);
-
-    if (extra_data->config_edit)
-	process_config_edit(answers[qu_count++]);
-
-    if (extra_data->config_make)
-	process_config_make(answers[qu_count++]);
-
-    if (extra_data->config_regs)
-	process_config_regs(answers[qu_count++]);
-
-    if (extra_data->config_named_values)
-	process_config_named_values(answers[qu_count++]);
-
-    if (extra_data->config_when_semicolon)
-	process_config_when_semicolon(answers[qu_count++]);
-
-    if (extra_data->config_delete_comma)
-	process_config_delete_comma(answers[qu_count++]);
-
-    if (extra_data->config_err_redirection)
-	process_config_err_redirection(answers[qu_count++]);
-
-    if (extra_data->config_givenfile)
-	process_config_givenfile(answers[qu_count++]);
-
-    if (extra_data->config_cont_sig)
-	process_config_cont_sig(answers[qu_count++]);
-
-    if (extra_data->config_examine)
-	process_config_examine(answers[qu_count++]);
-
-    if (extra_data->config_rerun)
-	process_config_rerun(answers[qu_count++]);
-
-    if (extra_data->config_output)
-	process_config_output(answers[qu_count++]);
 
     if (extra_data->config_program_language)
 	process_config_program_language(answers[qu_count++]);

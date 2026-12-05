@@ -466,18 +466,7 @@ static void read_token(const char *value, int& pos)
 	break;
 
     case '<':
-	if (gdb && gdb->has_print_r_option())
-	{
-	    // David Kirwan <David-Kirwan@vertel.com> reports that SUN
-	    // DBX 3.0 has trouble issuing templates - the closing `>'
-	    // is missing, as in `TSL_map<unsigned = { ...'.  Hence,
-	    // don't check for the closing `>'.
-	    pos++;
-	}
-	else
-	{
-	    ok = read_up_to(value, pos, '>');
-	}
+        ok = read_up_to(value, pos, '>');
 	break;
 
     default:

@@ -1977,21 +1977,6 @@ static void add_settings(Widget form, int& row, Dimension& max_width,
                 add_button(form, row, max_width, type, entry_filter, line);
 	}
     }
-    else
-    {
-	// Ladebug gives us all settings in one line.
-	commands += '$';
-	while (!commands.empty())
-	{
-	    commands = commands.from('$');
-	    int idx = commands.index('$');
-	    idx = commands.index('$', idx + 1);
-	    string line = commands.before(idx);
-	    commands    = commands.after(line);
-
-	    add_button(form, row, max_width, type, entry_filter, line);
-	}
-    }
 }
 
 // Reload all settings
@@ -2778,36 +2763,6 @@ static void get_setting(std::ostream& os, DebuggerType type,
 	if (base == "set scheduler-locking")
 	{
 	    // Architecture-dependent (GDB 5.0).
-	    break;
-	}
-
-	if (base == "set solib-absolute-prefix" && value.empty())
-	{
-	    // GDB 4.17 bug: `set solib-absolute-prefix' without arg
-	    // does not work.  Just leave it as default setting.
-	    break;
-	}
-
-	if (base.contains("set $cur", 0) ||
-	    base.contains("set $new", 0) ||
-	    base.contains("set $pid", 0))
-	{
-	    // Do nothing - dependent on the current file (DEC DBX)
-	    break;
-	}
-
-	if (base == "set $defaultin" ||
-	    base == "set $defaultout" ||
-	    base == "set $historyevent")
-	{
-	    // Do nothing - dependent on the current state (SGI DBX)
-	    break;
-	}
-
-	if (base.contains("set $", 0))
-	{
-	    // Add setting (DBX).
-	    os << base << " = " << value << '\n';
 	    break;
 	}
 

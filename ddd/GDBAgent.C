@@ -197,35 +197,17 @@ GDBAgent::GDBAgent (XtAppContext app_context,
       _type(tp),
       _user_data(0),
       _has_frame_command(true),
-      _has_func_command(false),
-      _has_file_command(false),
-      _has_run_io_command(false),
-      _has_print_r_option(false),
-      _has_output_command(false),
-      _has_where_h_option(false),
       _has_display_command(true),
       _has_clear_command(true),
-      _has_handler_command(false),
       _has_pwd_command(true),
-      _has_setenv_command(false),
-      _has_edit_command(false),
       _has_make_command(true),
       _has_jump_command(true),
       _has_regs_command(true),
       _has_watch_command(0),
       _has_named_values(true),
-      _has_when_command(false),
-      _has_when_semicolon(false),
-      _wants_delete_comma(false),
       _has_err_redirection(true),
-      _has_givenfile_command(false),
-      _has_cont_sig_command(false),
       _has_examine_command(true),
-      _has_rerun_command(false),
-      _rerun_clears_args(false),
       _has_attach_command(true),
-      _has_addproc_command(false),
-      _has_debug_command(true),
       _is_windriver_gdb(false),
       _has_unwatch_command(false),
       _break_info_has_address(true),
@@ -233,7 +215,6 @@ GDBAgent::GDBAgent (XtAppContext app_context,
       _has_info_multiple_breakpoint(false),
       _info_break_strip(true),
       _program_language(LANGUAGE_C),
-      _verbatim(false),
       _recording(false),
       _detect_echos(true),
       _buffer_gdb_output(false),
@@ -281,38 +262,25 @@ GDBAgent::GDBAgent(const GDBAgent& gdb)
       _type(gdb.type()),
       _user_data(0),
       _has_frame_command(gdb.has_frame_command()),
-      _has_func_command(gdb.has_func_command()),
-      _has_file_command(gdb.has_file_command()),
-      _has_run_io_command(gdb.has_run_io_command()),
-      _has_print_r_option(gdb.has_print_r_option()),
-      _has_output_command(gdb.has_output_command()),
-      _has_where_h_option(gdb.has_where_h_option()),
       _has_display_command(gdb.has_display_command()),
       _has_clear_command(gdb.has_clear_command()),
-      _has_handler_command(gdb.has_handler_command()),
       _has_pwd_command(gdb.has_pwd_command()),
-      _has_setenv_command(gdb.has_setenv_command()),
-      _has_edit_command(gdb.has_edit_command()),
       _has_make_command(gdb.has_make_command()),
       _has_jump_command(gdb.has_jump_command()),
       _has_regs_command(gdb.has_regs_command()),
       _has_watch_command(gdb.has_watch_command()),
       _has_named_values(gdb.has_named_values()),
-      _has_when_command(gdb.has_when_command()),
-      _has_when_semicolon(gdb.has_when_semicolon()),
-      _wants_delete_comma(gdb.wants_delete_comma()),
       _has_err_redirection(gdb.has_err_redirection()),
-      _has_givenfile_command(gdb.has_givenfile_command()),
-      _has_cont_sig_command(gdb.has_cont_sig_command()),
       _has_examine_command(gdb.has_examine_command()),
-      _has_rerun_command(gdb.has_rerun_command()),
-      _rerun_clears_args(gdb.rerun_clears_args()),
       _has_attach_command(gdb.has_attach_command()),
-      _has_addproc_command(gdb.has_addproc_command()),
       _has_debug_command(gdb.has_debug_command()),
       _is_windriver_gdb(gdb.is_windriver_gdb()),
+      _has_unwatch_command(gdb.has_unwatch_command()),
+      _break_info_has_address(gdb.break_info_has_address()),
+      _break_info_has_function(gdb.break_info_has_function()),
+      _has_info_multiple_breakpoint(gdb.has_info_multiple_breakpoint()),
+      _info_break_strip(gdb.info_break_strip()),
       _program_language(gdb.program_language()),
-      _verbatim(gdb.verbatim()),
       _recording(gdb.recording()),
       _detect_echos(gdb.detect_echos()),
       _buffer_gdb_output(gdb.buffer_gdb_output()),
@@ -721,78 +689,7 @@ string GDBAgent::requires_reply (const string& answer)
 void GDBAgent::normalize_answer(string& answer) const
 {
     strip_control(answer);
-    strip_dbx_comments(answer);
     cut_off_prompt(answer);
-}
-
-// Strip annoying DBX comments
-void GDBAgent::strip_dbx_comments(string& s) const
-{
-    // If we're verbatim, leave output unchanged.
-    if (verbatim())
-	return;
-
-    // All remaining problems occur in Sun DBX 3.x only.
-    if (!has_print_r_option())
-	return;
-
-    if (s.contains('/'))
-    {
-	// Check for C and C++ comments
-	char quoted = '\0';
-
-	unsigned int i = 0;
-	while (i < s.length())
-	{
-	    char c = s[i++];
-	    switch (c)
-	    {
-	    case '\\':
-		if (i < s.length())
-		    i++;
-		break;
-
-	    case '\'':
-	    case '\"':
-		if (c == quoted)
-		    quoted = '\0';
-		else if (!quoted)
-		    quoted = c;
-		break;
-
-	    case '/':
-		if (i < s.length() && !quoted)
-		{
-		    if (s[i] == '*')
-		    {
-			/* C-style comment */
-			int end = s.index("*/", i + 1);
-			if (end == -1)
-			{
-			    // unterminated comment -- keep it now
-			    break;
-			}
-
-			// Remove comment
-			i--;
-			s.at(int(i), int(end - i + 2)) = "";
-		    }
-		    else if (s[i] == '/')
-		    {
-			// C++-style comment
-			int end = s.index('\n', i + 1);
-			i--;
-
-			// Remove comment
-			if (end == -1)
-			    s.from(int(i)) = "";
-			else
-			    s.at(int(i), int(end - i)) = "";
-		    }
-		}
-	    }
-	}
-    }
 }
 
 // Strip control characters
@@ -1170,7 +1067,6 @@ void GDBAgent::handle_input(string& answer)
 		else
 		{
 		    strip_control(answer);
-		    strip_dbx_comments(answer);
 		}
 		
 		on_answer(answer, user_data);
@@ -1332,17 +1228,13 @@ void GDBAgent::handle_died()
 // Configuration
 //-----------------------------------------------------------------------------
 
-// DBX 3.0 wants `display -r' instead of `display' for C++
 string GDBAgent::display_command(const char *expr) const
 {
     string cmd;
     if (!has_display_command())
 	return cmd;
 
-    if (has_print_r_option() && strlen(expr) != 0)
-	cmd = "display -r";
-    else
-	cmd = "display";
+    cmd = "display";
 
     if (strlen(expr) != 0) {
         cmd += ' ';
@@ -1356,10 +1248,7 @@ string GDBAgent::where_command(int count) const
 {
     string cmd;
 
-    if (has_where_h_option())
-	cmd = "where -h";
-    else
-	cmd = "where";
+    cmd = "where";
 
     if (count != 0)
 	cmd += " " + itostring(count);
@@ -2015,7 +1904,6 @@ void GDBAgent::abort()
 
     // Reset state (in case we're restarted)
     state             = BusyOnInitialCmds;
-    _verbatim         = false;
     _recording        = false;
     _detect_echos     = true;
     last_prompt       = "";
@@ -2132,7 +2020,7 @@ string GDBAgent::clear_command(string pos, bool clear_next, int first_bp)
             && bp->is_match(file, line_no))
             {
                 if (!bps.empty())
-                    bps += wants_delete_comma() ? ", " : " ";
+                    bps += " ";
                 bps += itostring(bp->number());
                 max_bp_nr = std::max(max_bp_nr, bp->number());
             }
@@ -2143,7 +2031,7 @@ string GDBAgent::clear_command(string pos, bool clear_next, int first_bp)
 
     if (clear_next && max_bp_nr >= 0)
     {
-        bps += (wants_delete_comma() ? ", " : " ");
+        bps += " ";
         bps += itostring(max_bp_nr + 1);
     }
 

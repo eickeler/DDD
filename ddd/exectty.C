@@ -734,38 +734,6 @@ static void set_tty_title(string message, Window tty_window)
                     title, icon);
 }
 
-// Handle rerun
-static void handle_rerun(string& command)
-{
-    if (!gdb->has_rerun_command())
-        return;
-    if (!is_running_cmd(command))
-        return;
-
-    static string last_args = "";
-
-    string base;
-    string args;
-    get_args(command, base, args);
-    bool rerun = base.contains("re", 0);
-
-    if (rerun && !gdb->rerun_clears_args() && args.empty())
-    {
-        // `rerun' without args - Use last arguments
-        command = base + " " + last_args;
-    }
-    else if (!rerun && gdb->rerun_clears_args() && args.empty())
-    {
-        // `run' without args - Use last arguments
-        command = base + " " + last_args;
-    }
-    else
-    {
-        // Set last arguments
-        last_args = args;
-    }
-}
-
 // Create TTY if required
 void handle_running_commands(string& command, Widget origin)
 {
@@ -813,8 +781,6 @@ void reset_exec_tty()
 // Raise execution TTY with command COMMAND.
 void startup_exec_tty(string& command, Widget origin)
 {
-    handle_rerun(command);
-
     bool started = false;
 
     if (app_data.separate_exec_window 

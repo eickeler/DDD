@@ -204,7 +204,7 @@ Widget post_gdb_died(string reason, int state, Widget w)
 
 	if (gdb->has_exec_files() && exited)
 	{
-	    // In GDB, DBX, and XDB, a sudden exit is probably an error.
+	    // In GDB a sudden exit is probably an error.
 	    msg = rm(gdb->title() + " suddenly exited.");
 	    name = "exited_dialog";
 	}

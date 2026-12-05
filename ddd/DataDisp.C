@@ -2800,7 +2800,7 @@ int DataDisp::max_display_number = 99;
 bool DataDisp::get_scopes(std::vector<string>& scopes)
 {
     // Fetch current backtrace and store scopes in SCOPES
-    string backtrace = gdb_question(gdb->where_command(), -1, true);
+    string backtrace = gdb_question(gdb->where_command(), -1);
     while (!backtrace.empty())
     {
 	string scope = get_scope(backtrace);

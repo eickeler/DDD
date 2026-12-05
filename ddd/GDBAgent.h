@@ -163,34 +163,17 @@ protected:
     void*           _user_data;	// used in callbacks etc.
 
     bool _has_frame_command;	// Debugger properties
-    bool _has_func_command;	
-    bool _has_file_command;
-    bool _has_run_io_command;
-    bool _has_print_r_option;	// FIXME:  Is this used?
-    bool _has_output_command;
-    bool _has_where_h_option;	// FIXME:  Is this used?
     bool _has_display_command;
     bool _has_clear_command;
-    bool _has_handler_command;
     bool _has_pwd_command;
-    bool _has_setenv_command;
-    bool _has_edit_command;
     bool _has_make_command;
     bool _has_jump_command;
     bool _has_regs_command;
     WatchMode _has_watch_command;
     bool _has_named_values;
-    bool _has_when_command;
-    bool _has_when_semicolon;
-    bool _wants_delete_comma;
     bool _has_err_redirection;
-    bool _has_givenfile_command;
-    bool _has_cont_sig_command;
     bool _has_examine_command;
-    bool _has_rerun_command;
-    bool _rerun_clears_args;
     bool _has_attach_command;
-    bool _has_addproc_command;
     bool _has_debug_command;
     bool _is_windriver_gdb;
     bool _has_unwatch_command;
@@ -201,7 +184,6 @@ protected:
 
     ProgramLanguage _program_language; // Current program language
 
-    bool _verbatim;		// True if in verbatim mode
     bool _recording;		// True if we are recording commands
     bool _detect_echos;		// True if echos are to be detected
     bool _buffer_gdb_output;	// True if GDB output is to be buffered
@@ -310,30 +292,6 @@ public:
     bool has_frame_command() const    { return _has_frame_command; }	
     bool has_frame_command(bool val)  { return _has_frame_command = val; }
 
-    // True if debugger has `file' command
-    bool has_file_command() const    { return _has_file_command; }
-    bool has_file_command(bool val)  { return _has_file_command = val; }
-
-    // True if debugger has `func' command
-    bool has_func_command() const    { return _has_func_command; }	
-    bool has_func_command(bool val)  { return _has_func_command = val; }
-
-    // True if debugger has `run_io' command
-    bool has_run_io_command() const    { return _has_run_io_command; }
-    bool has_run_io_command(bool val)  { return _has_run_io_command = val; }
-
-    // True if debugger has `-r' option in `print' and `display'
-    bool has_print_r_option() const   { return _has_print_r_option; }
-    bool has_print_r_option(bool val) { return _has_print_r_option = val; }
-
-    // True if debugger has `output' command
-    bool has_output_command() const   { return _has_output_command; }
-    bool has_output_command(bool val) { return _has_output_command = val; }
-
-    // True if debugger has `-h' option in `where'
-    bool has_where_h_option() const   { return _has_where_h_option; }
-    bool has_where_h_option(bool val) { return _has_where_h_option = val; }
-
     // True if debugger has `display' command
     bool has_display_command() const   { return _has_display_command; }
     bool has_display_command(bool val) { return _has_display_command = val; }
@@ -342,21 +300,9 @@ public:
     bool has_clear_command() const     { return _has_clear_command; }
     bool has_clear_command(bool val)   { return _has_clear_command = val; }
 
-    // True if debugger has `handler' command
-    bool has_handler_command() const   { return _has_handler_command; }
-    bool has_handler_command(bool val) { return _has_handler_command = val; }
-
     // True if debugger has `pwd' command
     bool has_pwd_command() const       { return _has_pwd_command; }
     bool has_pwd_command(bool val)     { return _has_pwd_command = val; }
-
-    // True if debugger has `setenv' command
-    bool has_setenv_command() const    { return _has_setenv_command; }
-    bool has_setenv_command(bool val)  { return _has_setenv_command = val; }
-
-    // True if debugger has `edit' command
-    bool has_edit_command() const      { return _has_edit_command; }
-    bool has_edit_command(bool val)    { return _has_edit_command = val; }
 
     // True if debugger has `make' command
     bool has_make_command() const      { return _has_make_command; }
@@ -382,52 +328,17 @@ public:
     bool has_named_values() const      { return _has_named_values; }
     bool has_named_values(bool val)    { return _has_named_values = val; }
 
-    // True if debugger has `when' command
-    bool has_when_command() const      { return _has_when_command; }
-    bool has_when_command(bool val)    { return _has_when_command = val; }
-
-    // True if debugger wants `;' at the end of `when' command specs
-    bool has_when_semicolon() const    { return _has_when_semicolon; }
-    bool has_when_semicolon(bool val)  { return _has_when_semicolon = val; }
-
-    // True if debugger wants events separated by `,'
-    bool wants_delete_comma() const      { return _wants_delete_comma; }
-    bool wants_delete_comma(bool val)    { return _wants_delete_comma = val; }
-
     // True if debugger has stderr redirection using `>&'
     bool has_err_redirection() const   { return _has_err_redirection; }
     bool has_err_redirection(bool val) { return _has_err_redirection = val; }
-
-    // True if debugger has `givenfile' command
-    bool has_givenfile_command() const   { return _has_givenfile_command; }
-    bool has_givenfile_command(bool val) 
-    {
-	return _has_givenfile_command = val;
-    }
-
-    // True if debugger has `cont sig' command
-    bool has_cont_sig_command() const   { return _has_cont_sig_command; }
-    bool has_cont_sig_command(bool val) { return _has_cont_sig_command = val; }
 
     // True if debugger has `examine' or `x' command
     bool has_examine_command() const   { return _has_examine_command; }
     bool has_examine_command(bool val) { return _has_examine_command = val; }
 
-    // True if debugger has `rerun' command
-    bool has_rerun_command() const   { return _has_rerun_command; }
-    bool has_rerun_command(bool val) { return _has_rerun_command = val; }
-
-    // True if `rerun' command clears current arguments
-    bool rerun_clears_args() const   { return _rerun_clears_args; }
-    bool rerun_clears_args(bool val) { return _rerun_clears_args = val; }
-
     // True if debugger has `attach' command
     bool has_attach_command() const   { return _has_attach_command; }
     bool has_attach_command(bool val) { return _has_attach_command = val; }
-
-    // True if debugger has `addproc' command
-    bool has_addproc_command() const   { return _has_addproc_command; }
-    bool has_addproc_command(bool val) { return _has_addproc_command = val; }
 
     // True if debugger has `debug' command
     bool has_debug_command() const   { return _has_debug_command; }
@@ -481,7 +392,7 @@ public:
     // True if debugger can enable breakpoints
     bool has_enable_command() const
     { 
-      return type() == BASH || type() == GDB || has_handler_command();
+        return type() == BASH || type() == GDB;
     }
     bool has_disable_command() const
     {
@@ -491,7 +402,7 @@ public:
     // True if debugger can set ignore counts on breakpoints
     bool has_ignore_command() const
     {
-	return type() == GDB || has_handler_command();
+	return type() == GDB;
     }
 
     // True if debugger can set conditions on breakpoints
@@ -577,7 +488,7 @@ public:
     // True if debugger supports temporary breakpoints
     bool has_temporary_breakpoints() const
     {
-      return type() == BASH || type() == GDB || type() == PERL || has_when_command();
+      return type() == BASH || type() == GDB || type() == PERL;
     }
 
     // True if debugger supports breakpoint conditions
@@ -589,7 +500,7 @@ public:
     // True if debugger supports breakpoint commands
     bool has_breakpoint_commands() const
     {
-        return type() == BASH || type() == GDB || type() == MAKE || has_when_command() || type() == PERL;
+        return type() == BASH || type() == GDB || type() == MAKE || type() == PERL;
     }
 
     // True if debugger has typed pointers, as in `(TYPE)0x0'
@@ -664,10 +575,6 @@ public:
 	    program_language() == LANGUAGE_PYTHON;
     }
 
-    // True if DBX output is to be processed verbatim
-    bool verbatim() const        { return _verbatim; }
-    bool verbatim(bool val)      { return _verbatim = val; }
-
     // True if we are recording commands
     bool recording() const         { return _recording; }
     bool recording(bool val);
@@ -713,7 +620,6 @@ public:
     virtual string frame_command(int num) const;
     virtual string relative_frame_command(int offset) const;// up|down OFFSET
     virtual string frame_command() const;	    // frame
-    virtual string func_command() const { return frame_command(); }
     virtual string echo_command(const string& text) const;
     virtual string whatis_command(const string& expr) const
 	{ /*UNUSED*/ (void (expr)); return ""; }
@@ -906,8 +812,6 @@ private:
 			   void*    qa_data);
 
     string requires_reply(const string& answer);
-
-    void strip_dbx_comments(string& answer) const;
 
     void normalize_answer(string& answer) const;
     void normalize_address(string& addr) const;

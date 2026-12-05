@@ -525,7 +525,7 @@ static char *complete_readline(const char *text, int state)
     {
 	// Get completion
 	string complete_cmd = completion_command(rl_line_buffer);
-	reply = gdb_question(complete_cmd, -1, true);
+	reply = gdb_question(complete_cmd, -1);
 	if (reply == NO_GDB_ANSWER)
 	    reply = "";
 

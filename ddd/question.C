@@ -158,7 +158,7 @@ static void wait_for_gdb_reply(GDBReply *reply, int timeout)
 // Send COMMAND to GDB; return answer (NO_GDB_ANSWER if none)
 // TIMEOUT is either 0 (= use default timeout), -1 (= no timeout)
 // or maximal time in seconds
-string gdb_question(const string& command, int timeout, bool verbatim)
+string gdb_question(const string& command, int timeout)
 {
     if (command.empty())
 	return "";
@@ -172,10 +172,6 @@ string gdb_question(const string& command, int timeout, bool verbatim)
 
     // Block against reentrant calls
     gdb_question_running = true;
-
-    // Set verbatim mode if needed
-    bool old_verbatim = gdb->verbatim();
-    gdb->verbatim(verbatim);
 
     // Set delay (unless this is a trivial question)
     Delay *delay = 0;
@@ -191,9 +187,6 @@ string gdb_question(const string& command, int timeout, bool verbatim)
 
     // Clear delay again
     delete delay;
-
-    // Restore old verbatim mode
-    gdb->verbatim(old_verbatim);
 
     // Unblock against reentrant calls
     gdb_question_running = false;

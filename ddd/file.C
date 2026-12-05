@@ -1095,9 +1095,6 @@ static void update_processes(Widget processes, bool keep_selection)
     // processes that `kill' could not send a signal.
     string kill = "kill -0";
 
-    if (gdb->has_handler_command())
-	kill = "/usr/bin/kill -0"; // Bypass built-in SUN DBX command
-
     int i;
     for (i = 0; i < int(all_process_list.size()); i++)
     {

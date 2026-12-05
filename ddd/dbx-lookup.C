@@ -68,19 +68,19 @@ string dbx_lookup(const string& func_name, bool silent)
     {
     case GDB:
     case JDB:
-	reply = gdb_question("list " + func_name, 0, true);
+	reply = gdb_question("list " + func_name, 0);
 	break;
 
     case PERL:
-	reply = gdb_question("l " + func_name, 0, true);
+	reply = gdb_question("l " + func_name, 0);
 	break;
 
     case BASH:
-	reply = gdb_question("l " + func_name, 0, true);
+	reply = gdb_question("l " + func_name, 0);
 	break;
 
     case MAKE:
-	reply = gdb_question("target " + func_name, 0, true);
+	reply = gdb_question("target " + func_name, 0);
 	break;
     case DEBUGGER_INVALID:
         break;
@@ -124,30 +124,6 @@ string dbx_lookup(const string& func_name, bool silent)
 
     pos_cache[func_name] = pos;
     return pos;
-}
-
-// Find path of source file SOURCE
-string dbx_path(const string& source)
-{
-    string path;
-    if (gdb->has_setenv_command() && gdb->has_edit_command())
-    {
-	// The DBX `file' command issues only the base name of the
-	// current file.  The `edit' command, however, invokes an
-	// editor with the entire path.  So, we misuse the `edit'
-	// command such that it reports the entire path.
-	gdb_question("setenv EDITOR \"echo\"");
-	path = gdb_question("edit " + source);
-	gdb_question(string("setenv EDITOR ") + 
-		     quote(getenv("EDITOR") ? getenv("EDITOR") : "vi"));
-    }
-
-    strip_leading_space(path);
-    if (!path.contains('/', 0) || path.contains(' '))
-	path = source;		// Sanity check
-
-    strip_trailing_space(path);
-    return path;
 }
 
 void clear_dbx_lookup_cache()

@@ -447,7 +447,7 @@ String SourceCode::read_from_gdb(const string& file_name, long& length,
     case DEBUGGER_INVALID:
         break;
     }
-    string listing = gdb_question(command, -1, true);
+    string listing = gdb_question(command, -1);
 
     // GDB listings have the format <NUMBER>\t<LINE>.
     // Copy LINE only; line numbers will be re-added later.
@@ -565,7 +565,7 @@ String SourceCode::read_file(string& file_name, long& length,
 
             case 2:
                 // Loop #2: ask debugger for full path, using `edit'
-                full_file_name = full_path(dbx_path(file_name));
+                full_file_name = full_path(file_name);
                 if (full_file_name == full_path(file_name))
                     continue;
                 break;
