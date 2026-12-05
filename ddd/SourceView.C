@@ -996,38 +996,6 @@ bool SourceView::base_matches(const string& file1, const string& file2)
 // ***************************************************************************
 //
 
-
-static void AppSelectOnClickEH(Widget w, XtPointer client, XEvent *ev, Boolean *cont)
-{
-    (void)client; (void)cont;
-    if (ev->type != ButtonPress) 
-        return;
-
-    if (ev->xbutton.button != Button1) 
-        return;
-
-    // If no selection, select the word at click
-    Utf8Pos selL=0, selR=0;
-    bool haveSel = XmhColorTextViewGetSelectionPosition(w, &selL, &selR) != 0;
-    if (haveSel) 
-        return;
-
-    Position x = ev->xbutton.x, y = ev->xbutton.y;
-    Utf8Pos pos = XmhColorTextViewXYToPos(w, x, y);
-    Utf8Pos wl=0, wr=0;
-    XmhColorTextViewWordBoundsAt(w, pos, &wl, &wr);
-    if (wr > wl) 
-    {
-        XmhColorTextViewSelectRange(w, wl, wr);
-    } 
-    else 
-    {
-        // Fallback: just move caret to click
-        XmhColorTextViewSetInsertionPosition(w, pos);
-    }
-    
-}
-
 // If this is true, no motion occurred while selecting
 static bool selection_click = false;
 
@@ -2856,8 +2824,6 @@ void SourceView::create_text(Widget parent, const char *base,
 
     if (strcmp(base, "code")==0)
         XmhColorTextViewEnableGutter(text, False);
-
-    XtAddEventHandler(text, ButtonPressMask, False, AppSelectOnClickEH, NULL);
 
     XtManageChild(text);
     // Set up the scrolled window
