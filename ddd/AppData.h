@@ -27,8 +27,8 @@
 // `http://www.gnu.org/software/ddd/',
 // or send a mail to the DDD developers <ddd@gnu.org>.
 
-#ifndef _DDD_AppData_h
-#define _DDD_AppData_h
+#ifndef DDD_AppData_h
+#define DDD_AppData_h
 
 #include <Xm/Xm.h>
 #include <X11/StringDefs.h>
@@ -102,14 +102,10 @@
 #define XtNconsoleHasFocus       "consoleHasFocus"
 #define XtCConsoleHasFocus       "ConsoleHasFocus"
 #define XtNbashDisplayShortcuts  "bashDisplayShortcuts"
-#define XtNdbgDisplayShortcuts   "dbgDisplayShortcuts"
-#define XtNdbxDisplayShortcuts   "dbxDisplayShortcuts"
 #define XtNgdbDisplayShortcuts   "gdbDisplayShortcuts"
 #define XtNjdbDisplayShortcuts   "jdbDisplayShortcuts"
 #define XtNmakeDisplayShortcuts  "makeDisplayShortcuts"
 #define XtNperlDisplayShortcuts  "perlDisplayShortcuts"
-#define XtNpydbDisplayShortcuts  "pydbDisplayShortcuts"
-#define XtNxdbDisplayShortcuts   "xdbDisplayShortcuts"
 #define XtCDisplayShortcuts      "DisplayShortcuts"
 #define XtNconsoleButtons        "consoleButtons"
 #define XtNsourceButtons         "sourceButtons"
@@ -415,14 +411,10 @@ struct AppData {
     Boolean   line_buffered_console;
     OnOff     console_has_focus;
     const _XtString    bash_display_shortcuts;
-    const _XtString    dbg_display_shortcuts;
-    const _XtString    dbx_display_shortcuts;
     const _XtString    gdb_display_shortcuts;
     const _XtString    jdb_display_shortcuts;
     const _XtString    perl_display_shortcuts;
-    const _XtString    pydb_display_shortcuts;
     const _XtString    make_display_shortcuts;
-    const _XtString    xdb_display_shortcuts;
     const _XtString    console_buttons;
     const _XtString    source_buttons;
     const _XtString    data_buttons;
@@ -575,5 +567,5 @@ struct AppData {
 
 extern AppData app_data;
 
-#endif // _DDD_AppData_h
+#endif // DDD_AppData_h
 // DON'T ADD ANYTHING BEHIND THIS #endif

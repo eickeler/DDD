@@ -69,13 +69,10 @@ static void SetSizeCB(Widget w, XtPointer, XtPointer)
 
 static Widget hex_w;		// Initial items
 static Widget byte_w;
-static Widget long_w;
 
 static Widget unsigned_char_w;
 static Widget binary_w;
 static Widget address_format_w;
-static Widget wide_char_w;
-static Widget wide_string_w;
 
 static MMDesc format_menu[] = { 
     { "x", MMPush, { SetFormatCB, 0 }, 0, &hex_w, 0, 0},
@@ -87,9 +84,7 @@ static MMDesc format_menu[] = {
     { "a", MMPush, { SetFormatCB, 0 }, 0, &address_format_w, 0, 0 },
     { "i", MMPush, { SetFormatCB, 0 }, 0, 0, 0, 0},
     { "c", MMPush, { SetFormatCB, 0 }, 0, 0, 0, 0},
-    { "C", MMPush, { SetFormatCB, 0 }, 0, &wide_char_w, 0, 0 },
     { "s", MMPush, { SetFormatCB, 0 }, 0, 0, 0, 0},
-    { "W", MMPush, { SetFormatCB, 0 }, 0, &wide_string_w, 0, 0 },
     MMEnd
 };
 
@@ -98,7 +93,6 @@ static MMDesc size_menu[] = {
     { "h", MMPush, { SetSizeCB, 0 }, 0, 0, 0, 0},
     { "w", MMPush, { SetSizeCB, 0 }, 0, 0, 0, 0},
     { "g", MMPush, { SetSizeCB, 0 }, 0, 0, 0, 0},
-    { "G", MMPush, { SetSizeCB, 0 }, 0, &long_w, 0, 0 },
     MMEnd
 };
 
@@ -250,9 +244,6 @@ void gdbExamineCB(Widget w, XtPointer, XtPointer)
 	manage_child(unsigned_char_w,  gdb->type() == GDB);
 	manage_child(binary_w,         gdb->type() == GDB);
 	manage_child(address_format_w, gdb->type() == GDB);
-	manage_child(wide_char_w,      gdb->type() == DBX);
-	manage_child(wide_string_w,    gdb->type() == DBX);
-	manage_child(long_w,           gdb->type() == DBX);
 
 	// Initialize: use `o' and `b' as default menu items
 	XtCallActionProc(hex_w, "ArmAndActivate", 

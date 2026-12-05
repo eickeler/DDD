@@ -396,231 +396,6 @@ void BreakPoint::process_gdb(string& info_output)
     mycommands = commands;
 }
 
-void BreakPoint::process_pydb(string& info_output)
-{
-    // PYDB has the same output format as GDB.
-    process_gdb(info_output);
-}
-
-void BreakPoint::process_dbg(string& info_output)
-{
-    // DBG has the same output format as GDB.
-    process_gdb(info_output);
-}
-
-void BreakPoint::process_dbx(string& info_output)
-{
-    if (info_output.contains("PC==", 0) ||
-	info_output.contains("stop ", 0) ||
-	info_output.contains("stopped ", 0))
-    {
-	// Breakpoint
-
-	info_output = info_output.after(rxblanks_or_tabs);
-	strip_leading_space (info_output);
-
-	if (info_output.contains ("at ", 0))
-	{
-	    info_output = info_output.after(rxblanks_or_tabs);
-	    string file_name;
-	    if (info_output.contains('"', 0))
-	    {
-		// `stop at "FILE":LINE'
-		file_name = unquote(info_output.before(":"));
-		info_output = info_output.after (":");
-	    }
-	    else if (info_output.contains('[', 0))
-	    {
-		// `stop at [file:line ...]'
-		file_name = info_output.before(":");
-		file_name = file_name.after('[');
-		info_output = info_output.after (":");
-	    }
-	    else
-	    {
-		// `stop at LINE'
-		file_name = "";
-	    }
-
-	    int new_line_nr = 0;
-	    if (!info_output.empty() && isdigit(info_output[0]))
-		new_line_nr = get_positive_nr(info_output);
-
-	    if (!file_name.empty())
-		locn[0].myfile_name = file_name;
-
-	    if (new_line_nr != 0)
-		locn[0].myline_nr = new_line_nr;
-
-	    // DBX issues either locations or functions
-	    locn[0].myfunc = "";
-	}
-	else if (info_output.contains ("in ", 0))
-	{
-	    string line = info_output.after("in ");
-	    if (line.contains('\n'))
-		line = line.before('\n');
-
-	    if (line.contains("\":"))
-	    {
-		// Ladebug output:
-		// `PC==x in TYPE FUNC(ARGS...) "FILE":LINE { COMMANDS }
-
-		locn[0].myfile_name = line.after("\"");
-		locn[0].myfile_name = locn[0].myfile_name.before("\"");
-		locn[0].myline_nr   = get_positive_nr(line.after("\":"));
-		locn[0].myfunc      = line.before("\"");
-		strip_space(locn[0].myfunc);
-
-		// Be sure to remove TYPE
-		while (locn[0].myfunc.contains(" "))
-		    locn[0].myfunc = locn[0].myfunc.after(" ");
-	    }
-	    else
-	    {
-		// DBX output:
-		// `stop in FUNC'
-		locn[0].myfunc = line.before(rxblanks_or_tabs);
-		strip_space(locn[0].myfunc);
-
-		locn[0].myfile_name = "";
-		locn[0].myline_nr = 0;
-
-		// Attempt to get exact position of FUNC
-		const string pos = dbx_lookup(locn[0].myfunc);
-		if (!pos.empty())
-		{
-		    const string file_name = pos.before(":");
-		    const string line_s    = pos.after(":");
-		    int new_line_nr  = get_positive_nr(line_s);
-
-		    locn[0].myfile_name = file_name;
-		    if (new_line_nr != 0)
-			locn[0].myline_nr = new_line_nr;
-		}
-	    }
-	}
-	else
-	{
-	    // `stop VAR'
-	    mytype       = WATCHPOINT;
-	    mywatch_mode = WATCH_CHANGE;
-
-	    string expr = info_output;
-	    if (expr.contains('\n'))
-		expr = expr.before('\n');
-	    if (expr.contains(rxblanks_or_tabs))
-		expr = expr.before(rxblanks_or_tabs);
-
-	    myexpr = expr;
-	}
-
-	// Sun DBX 3.0 issues extra characters like
-	// (2) stop in main -count 0/10
-	// [3] stop in main -disable
-	string options;
-	if (info_output.contains('\n'))
-	    options = info_output.before('\n');
-	else
-	    options = info_output;
-	bool new_enabled = !options.contains(" -disable");
-	myenabled = new_enabled;
-
-	myinfos = "";
-	if (options.contains(" -count "))
-	{
-	    string count = options.after(" -count ");
-	    strip_leading_space(count);
-	    if (count.contains(' '))
-		count = count.before(' ');
-
-	    myinfos = "count " + count;
-	    if (count.contains('/'))
-		count = count.after('/');
-	    myignore_count = atoi(count.chars());
-	}
-
-	if (options.contains(" if ") || options.contains(" -if "))
-	{
-	    string cond = options.after("if ");
-	    if (!myinfos.empty())
-		myinfos += '\n';
-	    myinfos += "stop only if " + cond;
-	    mycondition = cond;
-	}
-    }
-
-    info_output = info_output.after('\n');
-}
-
-
-void BreakPoint::process_xdb(string& info_output)
-{
-    // Strip leading `:'.
-    // Bob Wiegand <robert.e.wiegand.1@gsfc.nasa.gov>
-    if (info_output.contains(':', 0))
-	info_output = info_output.after(0);
-
-    strip_leading_space(info_output);
-
-    // Skip `count: N'
-    if (info_output.contains("count:", 0))
-    {
-	info_output = info_output.after("count:");
-	strip_leading_space(info_output);
-	string count = info_output.before(rxblanks_or_tabs);
-	info_output = info_output.after(rxblanks_or_tabs);
-
-	myignore_count = atoi(count.chars());
-    }
-
-    // Check for `Active' or `Suspended' and strip them
-    // Bob Wiegand <robert.e.wiegand.1@gsfc.nasa.gov>
-    if (info_output.contains("Active", 0))
-    {
-	info_output = info_output.after("Active");
-	myenabled   = true;
-    }
-    else if (info_output.contains("Suspended", 0))
-    {
-	info_output = info_output.after("Suspended");
-	myenabled   = false;
-    }
-
-    // Get function name and position
-    info_output = info_output.after(rxblanks_or_tabs);
-    locn[0].myfunc = info_output.before(": ");
-
-    const string pos = dbx_lookup(locn[0].myfunc);
-    if (!pos.empty())
-    {
-	locn[0].myfile_name = pos.before(":");
-    }
-
-    info_output = info_output.after(": ");
-    locn[0].myline_nr = get_positive_nr(info_output);
-
-    info_output = info_output.after('\n');
-
-    // Examine commands for condition
-    string commands = info_output;
-    strip_leading_space(commands);
-    if (commands.contains('{', 0))
-    {
-	// A condition has the form `{if COND {} {Q; c}}'.
-	if (commands.contains("{if ", 0))
-	{
-	    string cond = commands.after("{if ");
-	    cond = cond.before('{');
-	    strip_space(cond);
-	    mycondition = cond;
-	}
-
-	// Skip this line, too
-	info_output = info_output.after('\n');
-    }
-}
-
 void BreakPoint::process_jdb(string& info_output)
 {
     int colon = info_output.index(':');
@@ -1293,9 +1068,6 @@ namespace BP
                   // Function given
                   if (bp->arg() == pos)
                       return bp;
-
-                  if (gdb->type() == DBX)
-                      pos = dbx_lookup(arg);
               }
               else
               {
@@ -1446,8 +1218,7 @@ namespace BP
   {
       // Only GDB-like debuggers support "no args means all breakpoints",
       // and only use that optimization if NRS actually contains all of them.
-      if ((gdb->type() == GDB || gdb->type() == PYDB || gdb->type() == DBG) &&
-          nrs.size() >= 2 && contains_all_bps(nrs))
+      if ((gdb->type() == GDB) && nrs.size() >= 2 && contains_all_bps(nrs))
       {
           return "";  // no arg means "all"
       }
@@ -1829,10 +1600,8 @@ void enable(const std::vector<int>& nrs)
         switch(gdb->type())
         {
         case BASH:
-        case DBG:
         case GDB:
         case MAKE:
-        case PYDB:
             if (!has_nr(info_output))
             {
                 // Skip this line
@@ -1840,34 +1609,6 @@ void enable(const std::vector<int>& nrs)
                 continue;
             }
             bp_nr = get_positive_nr (info_output);
-            break;
-
-        case DBX:
-           {
-                // SGI IRIX DBX issues `Process PID: '
-                // before status lines.
-#if RUNTIME_REGEX
-                static regex rxprocess2("Process[ \t]+[0-9]+:");
-#endif
-                if (info_output.contains(rxprocess2, 0))
-                    info_output = info_output.after(':');
-                strip_leading_space(info_output);
-
-                if (!info_output.contains('(', 0)
-                    && !info_output.contains('[', 0)
-                    && !info_output.contains('#', 0))
-                {
-                    // No breakpoint info - skip this line
-                    info_output = info_output.after('\n');
-                    continue;
-                }
-                string bp_nr_s = info_output.after(0);
-                bp_nr = get_positive_nr (bp_nr_s);
-            }
-            break;
-
-        case XDB:
-            bp_nr = get_positive_nr(info_output);
             break;
 
         case PERL:
@@ -2133,38 +1874,6 @@ void set_commands(std::vector<int>& nrs, const std::vector<string>& commands)
             for (int j = 0; j < int(commands.size()); j++)
                 gdb_command(commands[j]);
             gdb_command("end");
-            break;
-        }
-
-        case DBX:
-        {
-            // Use `when' to set breakpoint commands.
-            if (gdb->has_when_semicolon())
-                action += "; ";
-
-            string cmd;
-            if (!bp->func().empty())
-                cmd = "when in " + bp->func();
-            else
-            {
-                gdb_command("file " + bp->file_name());
-                cmd = "when at " + itostring(bp->line_nr());
-            }
-
-            cmd += " { " + action + " }";
-            gdb_command(cmd);
-            break;
-        }
-
-        case XDB:
-        {
-            // Replace breakpoint by new one with command.
-            const string cmd = "b " +
-                bp->file_name() + ":" +
-                itostring(bp->line_nr()) +
-                " {" + action + "}";
-            gdb_command(cmd);
-            BP::remove(bp->number());
             break;
         }
 

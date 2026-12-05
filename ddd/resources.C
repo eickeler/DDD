@@ -354,26 +354,6 @@ XtResource ddd_resources[] = {
     },
 
     {
-        XTRESSTR(XtNdbgDisplayShortcuts),
-        XTRESSTR(XtCDisplayShortcuts),
-        XtRString,
-        sizeof(String),
-        XtOffsetOf(AppData, dbg_display_shortcuts),
-        XtRString,
-        XtPointer("")
-    },
-
-    {
-        XTRESSTR(XtNdbxDisplayShortcuts),
-        XTRESSTR(XtCDisplayShortcuts),
-        XtRString,
-        sizeof(String),
-        XtOffsetOf(AppData, dbx_display_shortcuts),
-        XtRString,
-        XtPointer("")
-    },
-
-    {
         XTRESSTR(XtNgdbDisplayShortcuts),
         XTRESSTR(XtCDisplayShortcuts),
         XtRString,
@@ -399,26 +379,6 @@ XtResource ddd_resources[] = {
         XtRString,
         sizeof(String),
         XtOffsetOf(AppData, perl_display_shortcuts),
-        XtRString,
-        XtPointer("")
-    },
-
-    {
-        XTRESSTR(XtNpydbDisplayShortcuts),
-        XTRESSTR(XtCDisplayShortcuts),
-        XtRString,
-        sizeof(String),
-        XtOffsetOf(AppData, pydb_display_shortcuts),
-        XtRString,
-        XtPointer("")
-    },
-
-    {
-        XTRESSTR(XtNxdbDisplayShortcuts),
-        XTRESSTR(XtCDisplayShortcuts),
-        XtRString,
-        sizeof(String),
-        XtOffsetOf(AppData, xdb_display_shortcuts),
         XtRString,
         XtPointer("")
     },

@@ -204,8 +204,6 @@ public:
     int      n_init;	               // # of initialization commands
 
     bool     refresh_initial_line;     // send 'info line' / `func'
-    bool     refresh_file;             // send 'file'
-    bool     refresh_line;             // send 'list'
     bool     refresh_recent_files;     // get program info
     bool     refresh_pwd;	       // send 'pwd'
     bool     refresh_class_path;       // send 'use'
@@ -265,8 +263,6 @@ public:
 	  extra_commands(),
 	  n_init(0),
 	  refresh_initial_line(false),
-	  refresh_file(false),
-	  refresh_line(false),
 	  refresh_recent_files(false),
 	  refresh_pwd(false),
 	  refresh_class_path(false),
@@ -404,7 +400,7 @@ static void start_done()
     gdb_command(c);
 }
 
-void start_gdb(bool config)
+void start_gdb()
 {
     // Remove all queued commands.  This is important when we're
     // restarting the inferior debugger (such as JDB).
@@ -481,93 +477,6 @@ void start_gdb(bool config)
 	extra_data->refresh_history_size = true;
 	break;
 
-    case DBX:
-	extra_data->refresh_initial_line = true;
-	cmds.push_back("file");
-	cmds.push_back("line");
-
-	if (config)
-	{
-	    cmds.push_back("frame");
-	    extra_data->config_frame = true;
-	    cmds.push_back("func");
-	    extra_data->config_func = true;
-	    cmds.push_back("file");
-	    extra_data->config_file = true;
-	    cmds.push_back("dbxenv run_io");
-	    extra_data->config_run_io = true;
-	    cmds.push_back("print -r " + print_cookie);
-	    extra_data->config_print_r = true;
-	    cmds.push_back("where -h");
-	    extra_data->config_where_h = true;
-	    cmds.push_back("display");
-	    extra_data->config_display = true;
-	    cmds.push_back("clear");
-	    extra_data->config_clear = true;
-	    cmds.push_back("help handler");
-	    extra_data->config_handler = true;
-	    cmds.push_back("help attach");
-	    extra_data->config_attach = true;
-	    cmds.push_back("help addproc");
-	    extra_data->config_addproc = true;
-	    cmds.push_back("pwd");
-	    extra_data->config_pwd = true;
-	    cmds.push_back("help setenv");
-	    extra_data->config_setenv = true;
-	    cmds.push_back("help edit");
-	    extra_data->config_edit = true;
-	    cmds.push_back("help make");
-	    extra_data->config_make = true;
-	    cmds.push_back("help regs");
-	    extra_data->config_regs = true;
-	    cmds.push_back("print \"" DDD_NAME "\"");
-	    extra_data->config_named_values = true;
-	    cmds.push_back("help when");
-	    extra_data->config_when_semicolon = true;
-	    cmds.push_back("delete " + print_cookie + " " + print_cookie);
-	    extra_data->config_delete_comma = true;
-	    cmds.push_back("help run");
-	    extra_data->config_err_redirection = true;
-	    cmds.push_back("help givenfile");
-	    extra_data->config_givenfile = true;
-	    cmds.push_back("help cont");
-	    extra_data->config_cont_sig = true;
-	    cmds.push_back("help examine");
-	    extra_data->config_examine = true;
-	    cmds.push_back("help rerun");
-	    extra_data->config_rerun = true;
-	    cmds.push_back("language");
-	    extra_data->config_program_language = true;
-	}
-
-	cmds.push_back("sh pwd");
-	extra_data->refresh_pwd = true;
-	if (!gdb->isSunDBX())
-	{
-	  cmds.push_back("file");
-	  extra_data->refresh_file = true;
-	  cmds.push_back("list");
-	  extra_data->refresh_line = true;
-	}
-	cmds.push_back("status");
-	extra_data->refresh_breakpoints = true;
-	break;
-
-    case XDB:
-	cmds.push_back("L");
-	extra_data->refresh_initial_line = true;
-
-	if (config)
-	{
-	    cmds.push_back("tm");
-	    extra_data->config_xdb = true;
-	}
-	cmds.push_back("!pwd");
-	extra_data->refresh_pwd = true;
-	cmds.push_back("lb");
-	extra_data->refresh_breakpoints = true;
-	break;
-
     case JDB:
 	extra_data->refresh_initial_line = true;
 	break;
@@ -583,26 +492,10 @@ void start_gdb(bool config)
 	extra_data->refresh_breakpoints = true;
 	break;
 
-    case DBG:
-	extra_data->refresh_initial_line = true;
-	cmds.push_back("pwd");
-	extra_data->refresh_pwd = true;
-	cmds.push_back("info breakpoints");
-	extra_data->refresh_breakpoints = true;
-	break;
-
     case MAKE:
 	// All of these start immediately with execution.
 	cmd_data->new_exec_pos = true;
 
-	cmds.push_back(gdb->pwd_command());
-	extra_data->refresh_pwd = true;
-	cmds.push_back("info break");
-	extra_data->refresh_breakpoints = true;
-	break;
-
-    case PYDB:
-	cmd_data->new_exec_pos = false;
 	cmds.push_back(gdb->pwd_command());
 	extra_data->refresh_pwd = true;
 	cmds.push_back("info break");
@@ -953,20 +846,16 @@ void send_gdb_command(string cmd,
 		case BASH:
 		case GDB:
 		case MAKE:
-		case PYDB:
 		    // Translate `list' to `info line'.
 		    cmd = "info line " + arg;
 		    break;
 
-		case DBX:
-		case XDB:
 		case JDB:
 		    // Just lookup ARG; ignore `list' output
 		    verbose = false;
 		    cmd_data->lookup_arg = arg;
 		    break;
 
-		case DBG:
 		case PERL:
 		    // Perl `l' command issues a position anyway.
 		    break;
@@ -1073,14 +962,6 @@ void send_gdb_command(string cmd,
 	
 	switch (gdb->type())
 	{
-	case DBX:
-	      if (!gdb->isSunDBX())
-	      {
-		extra_data->refresh_file = true;
-		extra_data->refresh_line = true;
-	      }
-	    break;
-
 	case PERL:
 	    if (!is_reset_cmd)
 	    {
@@ -1141,9 +1022,6 @@ void send_gdb_command(string cmd,
 	    break;
 
 	case GDB:
-	case XDB:
-	case PYDB:
-	case DBG:
         case DEBUGGER_INVALID:
 	    break;		// FIXME
 	}
@@ -1187,17 +1065,6 @@ void send_gdb_command(string cmd,
 	{
 	    extra_data->refresh_frame       = true;
 	    extra_data->refresh_pc	    = true;
-	}
-
-	if (gdb->type() == DBX)
-	{
-	    if (!gdb->isSunDBX())
-	    {
-	      extra_data->refresh_file  = true;
-	      // extra_data->refresh_line  = true;
-	    }
-	    if (gdb->has_frame_command())
-		extra_data->refresh_frame = true;
 	}
 
 	if (is_pc_cmd(cmd))
@@ -1249,11 +1116,6 @@ void send_gdb_command(string cmd,
 	extra_data->refresh_threads     = false;
 	extra_data->refresh_data        = true;
 
-        if (gdb->type() == DBX && !gdb->isSunDBX() )
-	{
-	    // We need to get the current file as well...
-	    extra_data->refresh_file  = true;
-	}
 	if (gdb->type() == JDB)
 	{
 	    // Get the current frame via `where'
@@ -1284,17 +1146,6 @@ void send_gdb_command(string cmd,
     }
     else if (is_lookup_cmd(cmd))
     {
-	if (gdb->type() == DBX)
-	{
-	    // In DBX, `func' changes the stack frame
-	    cmd_data->new_frame_pos   = true;
-	    extra_data->refresh_frame = true;
-	    if (!gdb->isSunDBX())
-	    {
-	      extra_data->refresh_file  = true;
-	      extra_data->refresh_line  = true;
-	    }
-	}
 	extra_data->refresh_breakpoints = false;
 	extra_data->refresh_where       = false;
 	extra_data->refresh_registers   = false;
@@ -1462,8 +1313,6 @@ void send_gdb_command(string cmd,
 		int direction = 1;
 		if (is_up_cmd(cmd))
 		    direction = -direction;
-		if (gdb->type() == XDB)
-		    direction = -direction;
 
 		cmd_data->set_frame_arg = direction * arg;
 	    }
@@ -1493,8 +1342,7 @@ void send_gdb_command(string cmd,
 	extra_data->refresh_registers = false;
     }
 
-    if (gdb->type() != GDB && gdb->type() != JDB &&
-        !(gdb->type() == DBX && gdb->isSunDBX()) )
+    if (gdb->type() != GDB && gdb->type() != JDB)
     {
 	// No threads
 	extra_data->refresh_threads = false;
@@ -1583,8 +1431,6 @@ void send_gdb_command(string cmd,
 	if (extra_data->refresh_pwd)
 	    cmds.push_back(gdb->pwd_command());
 	assert(!extra_data->refresh_class_path);
-	assert(!extra_data->refresh_file);
-	assert(!extra_data->refresh_line);
 	if (extra_data->refresh_breakpoints)
 	    cmds.push_back("info breakpoints");
 	if (extra_data->refresh_where)
@@ -1619,83 +1465,10 @@ void send_gdb_command(string cmd,
 	}
 	break;
 
-    case DBX:
-	if (extra_data->refresh_initial_line) {
-	    cmds.push_back("file");
-	    cmds.push_back("line");
-	}
-	if (extra_data->refresh_pwd)
-	    cmds.push_back(gdb->pwd_command());
-	assert(!extra_data->refresh_class_path);
-	if (extra_data->refresh_file)
-	    cmds.push_back("file");
-	if (extra_data->refresh_line)
-	    cmds.push_back("list");
-	if (extra_data->refresh_breakpoints)
-	    cmds.push_back("status");
-	if (extra_data->refresh_where)
-	    cmds.push_back(gdb->where_command());
-	if (extra_data->refresh_frame)
-	    cmds.push_back(gdb->frame_command());
-	if (extra_data->refresh_registers)
-	    cmds.push_back(source_view->refresh_registers_command());
-	if (gdb->isSunDBX())
-	{
-	    if (extra_data->refresh_threads)
-	       cmds.push_back("threads");
-	} else
-	    assert(!extra_data->refresh_threads);
-	if (extra_data->refresh_data)
-	    extra_data->n_refresh_data = 
-		data_disp->add_refresh_data_commands(cmds);
-	if (extra_data->refresh_user)
-	    extra_data->n_refresh_user = 
-		data_disp->add_refresh_user_commands(cmds);
-	if (extra_data->refresh_disp_info)
-	    cmds.push_back(gdb->info_display_command());
-	assert (!extra_data->refresh_history_filename);
-	assert (!extra_data->refresh_history_size);
-	if (extra_data->refresh_setting)
-	    cmds.push_back(show_command(cmd, gdb->type()));
-	assert (!extra_data->refresh_handle);
-	break;
-
-    case XDB:
-	if (extra_data->refresh_initial_line)
-	    cmds.push_back("L");
-	if (extra_data->refresh_pwd)
-	    cmds.push_back("!pwd");
-	assert(!extra_data->refresh_class_path);
-	assert(!extra_data->refresh_file);
-	assert(!extra_data->refresh_line);
-	if (extra_data->refresh_breakpoints)
-	    cmds.push_back("lb");
-	if (extra_data->refresh_where)
-	    cmds.push_back(gdb->where_command());
-	if (extra_data->refresh_frame)
-	    cmds.push_back(gdb->frame_command());
-	assert (!extra_data->refresh_registers);
-	assert (!extra_data->refresh_threads);
-	if (extra_data->refresh_data)
-	    extra_data->n_refresh_data = 
-		data_disp->add_refresh_data_commands(cmds);
-	if (extra_data->refresh_user)
-	    extra_data->n_refresh_user = 
-		data_disp->add_refresh_user_commands(cmds);
-	if (extra_data->refresh_disp_info)
-	    cmds.push_back(gdb->display_command());
-	assert (!extra_data->refresh_history_filename);
-	assert (!extra_data->refresh_history_size);
-	assert (!extra_data->refresh_setting);
-	assert (!extra_data->refresh_handle);
-	break;
-
     case JDB:
 	assert (!extra_data->refresh_pwd);
 	if (extra_data->refresh_class_path)
 	    cmds.push_back("use");
-	assert(!extra_data->refresh_file);
-	assert(!extra_data->refresh_line);
 	if (extra_data->refresh_breakpoints)
 	    cmds.push_back("clear");
 	if (extra_data->refresh_where)
@@ -1713,27 +1486,6 @@ void send_gdb_command(string cmd,
 	assert (!extra_data->refresh_history_size);
 	assert (!extra_data->refresh_setting);
 	assert (!extra_data->refresh_handle);
-	break;
-
-    case PYDB:
-	if (extra_data->refresh_pwd)
-	    cmds.push_back(gdb->pwd_command());
-	if (extra_data->refresh_breakpoints)
-	    cmds.push_back("info break");
-	if (extra_data->refresh_where)
-	    cmds.push_back(gdb->where_command());
-	if (extra_data->refresh_frame)
-	    cmds.push_back(gdb->frame_command());
-	if (extra_data->refresh_data)
-	    extra_data->n_refresh_data = 
-		data_disp->add_refresh_data_commands(cmds);
-	if (extra_data->refresh_user)
-	    extra_data->n_refresh_user = 
-		data_disp->add_refresh_user_commands(cmds);
-	if (extra_data->refresh_disp_info)
-	    cmds.push_back(gdb->info_display_command());
-	if (extra_data->refresh_setting)
-	    cmds.push_back(show_command(cmd, gdb->type()));
 	break;
 
     case BASH:
@@ -1767,27 +1519,6 @@ void send_gdb_command(string cmd,
 	if (extra_data->refresh_user)
 	    extra_data->n_refresh_user = 
 		data_disp->add_refresh_user_commands(cmds);
-	if (extra_data->refresh_setting)
-	    cmds.push_back(show_command(cmd, gdb->type()));
-	break;
-
-    case DBG:
-	if (extra_data->refresh_pwd)
-	    cmds.push_back(gdb->pwd_command());
-	if (extra_data->refresh_breakpoints)
-	    cmds.push_back("info breakpoints");
-	if (extra_data->refresh_where)
-	    cmds.push_back(gdb->where_command());
-	if (extra_data->refresh_frame)
-	    cmds.push_back(gdb->frame_command());
-	if (extra_data->refresh_data)
-	    extra_data->n_refresh_data = 
-		data_disp->add_refresh_data_commands(cmds);
-	if (extra_data->refresh_user)
-	    extra_data->n_refresh_user = 
-		data_disp->add_refresh_user_commands(cmds);
-	if (extra_data->refresh_disp_info)
-	    cmds.push_back(gdb->info_display_command());
 	if (extra_data->refresh_setting)
 	    cmds.push_back(show_command(cmd, gdb->type()));
 	break;
@@ -2157,21 +1888,13 @@ static void command_completed(void *data)
 	    // No file found, but a function name
 	    switch (gdb->type())
 	    {
-	    case DBX:
-	    case XDB:
-		file = dbx_lookup(func);
-		file = file.before(':');
-		break;
-
 	    case BASH:
 	    case GDB:
 	    case MAKE:
 		// GDB always issues file names on positions...
 		break;
 
-	    case DBG:
 	    case JDB:
-	    case PYDB:
 	    case PERL:
             case DEBUGGER_INVALID:
 		// FIXME
@@ -2719,16 +2442,7 @@ static void process_config_pwd(const string& answer)
 
 static void process_config_setenv(const string& answer)
 {
-    if (gdb->is_ladebug())
-    {
-	// Thomas Anders <anders@hmi.de> reports that `setenv TERM dumb'
-	// causes a segmentation fault in Ladebug Debugger Version 4.0-48.
-	gdb->has_setenv_command(false);
-    }
-    else
-    {
-	gdb->has_setenv_command(is_known_command(answer));
-    }
+    gdb->has_setenv_command(is_known_command(answer));
 }
 
 static void process_config_edit(const string& answer)
@@ -2922,43 +2636,15 @@ static void extra_completed (std::vector<string>& answers,
 	    break;
 	}
 
-	case XDB:
-	{
-	    // Goto initial line
-	    source_view->process_info_line_main(answers[qu_count++]);
-	    find_some_source();
-	    break;
-	}
-
 	case BASH:
-	case DBG:
-	case DBX:
 	case JDB:
 	case MAKE:
 	case PERL:
-	case PYDB:
 	{
-            if (gdb->type() == DBX)
-	    {
-		string list = (qu_count<count)?(answers[qu_count++]):("");
-		string line = (qu_count<count)?(answers[qu_count++]):("");
-
-		list = list.before('\n');
-		line = line.before('\n');
-
-		string pos = list + ":" + line;
-
-		source_view->process_info_line_main(pos);
-	        find_some_source();
-		source_view->lookup(pos, true);
-	    }
-	    else
-	    {
-	        // Clear caches and such
-	        string dummy = "";
-	        source_view->process_info_line_main(dummy);
-	        find_some_source();
-	    }
+            // Clear caches and such
+            string dummy = "";
+            source_view->process_info_line_main(dummy);
+            find_some_source();
 	    break;
 	}
         case DEBUGGER_INVALID:
@@ -3059,72 +2745,6 @@ static void extra_completed (std::vector<string>& answers,
 	string ans = answers[qu_count++];
 	source_view->process_use(ans);
 	process_show(extra_data->set_command, ans);
-    }
-
-    if (extra_data->refresh_file)
-    {
-	assert (gdb->type() == DBX);
-
-	file = answers[qu_count++];
-
-	// Simple sanity checks
-	strip_space(file);
-	if (file.contains("file\n", 0))	// Ladebug echoes `file'
-	    file = file.after(rxwhite);
-	if (file.index('\n') > 0)
-	    file = file.before('\n');
-	if (file.contains(' '))
-	    file = "";
-
-	if (!file.empty() && !extra_data->refresh_line)
-	{
-	    string current_file = source_view->file_of_cursor().before(':');
-	    if (current_file != file)
-	    {
-		// File has changed and we already have the current line
-		// - load new current file
-		if (last_pos_found.contains(':'))
-		    last_pos_found = file + ":" + last_pos_found.after(':');
-		else
-		    last_pos_found = file + ":" + last_pos_found;
-
-		if (last_new_exec_pos || last_new_frame_pos)
-		{
-		    source_view->show_execution_position(last_pos_found,
-							 last_new_exec_pos,
-							 false, true);
-		}
-		else
-		{
-		    source_view->lookup(last_pos_found, true);
-		}
-	    }
-	}
-    }
-
-    if (extra_data->refresh_line)
-    {
-	string listing = answers[qu_count++];
-
-	if (!file.empty())
-	{
-	    int line;
-	    if (extra_data->refresh_initial_line && atoi(listing.chars()) > 0)
-		line = atoi(listing.chars());
-	    else
-		line = line_of_listing(listing);
-	    last_pos_found = file + ":" + itostring(line);
-
-	    if (last_new_exec_pos || last_new_frame_pos)
-	    {
-		source_view->show_execution_position(last_pos_found,
-						     last_new_exec_pos);
-	    }
-	    else
-	    {
-		source_view->lookup(last_pos_found, true);
-	    }
-	}
     }
 
     if (extra_data->refresh_breakpoints)

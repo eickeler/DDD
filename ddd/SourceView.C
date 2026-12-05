@@ -595,18 +595,9 @@ void SourceView::clearBP(XtPointer client_data, XtIntervalId *)
         BP::remove(bp_nr);
 }
 
-// Save last `jump' target for XDB
-static string last_jump_address;
-
 void SourceView::clearJumpBP(const string& msg, void *data)
 {
     set_status(msg);
-
-    if (gdb->type() == XDB && msg.empty())
-    {
-        // Moving PC was successful.
-        show_execution_position(last_jump_address, true);
-    }
 
     int old_max_breakpoint_number_seen = (int)(long)data;
 
@@ -642,11 +633,8 @@ void SourceView::temp_n_cont(const string& a)
 #endif
     
     case BASH: 
-    case DBG:  // Is this correct? 
-    case DBX:
     case MAKE: 
     case JDB:
-    case PYDB:
     {
         int old_max_breakpoint_number_seen = gdb->max_breakpoint_number_seen;
 
@@ -660,12 +648,6 @@ void SourceView::temp_n_cont(const string& a)
         gdb_command(c);
         break;
     }
-
-    case XDB:
-        if (address.contains('*', 0))
-            address = address.after('*');
-        gdb_command("c " + address);
-        break;
 
     case PERL:
         if (is_file_pos(address))
@@ -719,20 +701,6 @@ bool SourceView::move_pc(const string& a)
 
         switch (gdb->type())
         {
-        case DBX:
-            // DBX immediately resumes execution - create a temp
-            // breakpoint at ADDRESS
-            create_temp_bp(address);
-
-            // DBX `cont at ' requires a line number.
-            gdb_command("file " + address.before(':'));
-            // FALL THROUGH
-
-        case XDB:
-            // XDB 'g' wants only a line number
-            address = address.after(':');
-            break;
-
         case GDB:
             // GDB immediately resumes execution - create a temp
             // breakpoint at ADDRESS
@@ -740,17 +708,14 @@ bool SourceView::move_pc(const string& a)
             break;
 
         case BASH:
-        case DBG:
         case JDB:
         case MAKE:
         case PERL:
-        case PYDB:
         case DEBUGGER_INVALID:
             break;                // Never reached
         }
 
         // Jump to the new address and clear the breakpoint again
-        last_jump_address = a;
         Command c(gdb->jump_command(address));
         c.callback = clearJumpBP;
         c.data     = XtPointer(intptr_t(old_max_breakpoint_number_seen));
@@ -2958,14 +2923,6 @@ void SourceView::show_execution_position (const string& position_,
     {
         file_name = position.before(":");
         position  = position.after(":");
-
-        /* The Python debugger puts the in <string> when an exec is
-           done.  There's probably a better place to catch this and
-           deal with it. The right thing to do is ignore this line
-           and use the next valid position.
-         */
-        if (gdb->type() == PYDB && file_name.contains("<string>")) 
-          return;
     }
 
     int line = get_positive_nr(position);
@@ -3095,7 +3052,6 @@ void SourceView::process_info_bp (string& info_output,
     case GDB:
     case BASH:
     case MAKE:
-    case PYDB:
         if (!info_output.contains("Num", 0) &&
             !info_output.contains("No breakpoints", 0))
         {
@@ -3104,9 +3060,6 @@ void SourceView::process_info_bp (string& info_output,
         }
         break;
 
-    case DBG:
-    case DBX:
-    case XDB:
     case JDB:
     case PERL:
     case DEBUGGER_INVALID:
@@ -3141,13 +3094,10 @@ void SourceView::process_info_line_main(string& info_output)
     switch (gdb->type())
     {
     case BASH:
-    case DBG:
     case GDB:
     case MAKE:
     case JDB:
     case PERL:
-    case PYDB:
-    case XDB:
     {
         PosBuffer pos_buffer;
         pos_buffer.filter(info_output);
@@ -3158,13 +3108,6 @@ void SourceView::process_info_line_main(string& info_output)
             show_pc(pos_buffer.get_pc());
         if (!pos_buffer.pos_found() && !pos_buffer.pc_found())
             add_current_to_history();
-    }
-    break;
-
-    case DBX:
-    {
-        show_position(info_output);
-        info_output = "";
     }
     break;
 
@@ -3290,12 +3233,8 @@ void SourceView::lookup(string s, bool silent)
                 break;
 
             case BASH:
-            case DBG: 
-            case DBX:
             case MAKE:
             case PERL:
-            case PYDB:
-            case XDB:
                 show_position(full_path(sourcecode.get_filename())
                               + ":" + itostring(line));
                 break;
@@ -3339,7 +3278,6 @@ void SourceView::lookup(string s, bool silent)
         switch (gdb->type())
         {
         case GDB:
-        case PYDB:
         {
             if (s[0] == '0')        // Address given
                 s.prepend("*");
@@ -3358,7 +3296,6 @@ void SourceView::lookup(string s, bool silent)
         }
 
         case BASH:
-        case DBG:
         case PERL:
         {
             Command c("l " + s);
@@ -3371,22 +3308,11 @@ void SourceView::lookup(string s, bool silent)
 
         case MAKE: break;  // Not implimented yet.
           
-        case DBX:
         case JDB:
         {
             string pos = dbx_lookup(s, silent);
             if (!pos.empty())
                 show_position(pos);
-            break;
-        }
-
-        case XDB:
-        {
-            Command c("v " + s);
-            c.verbose = !silent;
-            c.echo    = !silent;
-            c.prompt  = !silent;
-            gdb_command(c);
             break;
         }
 
@@ -3436,17 +3362,13 @@ void SourceView::add_position_to_history(const string& file_name, int line,
     {
     case GDB:
     case JDB:
-    case PYDB:
         // Use source names instead.
         sourcecode.get_source_from_file(file_name,source_name);
         break;
 
     case BASH:
-    case DBG:
-    case DBX:
     case MAKE:
     case PERL:
-    case XDB:
     case DEBUGGER_INVALID:
         break;
     }
@@ -3544,7 +3466,6 @@ void SourceView::process_pwd(string& pwd_output)
         case BASH:              // 'Working directory PATH.'
         case GDB:
         case MAKE:
-        case PYDB:
             if (pwd.contains("Working directory", 0))
             {
                 pwd = pwd.before('.', -1);
@@ -3552,11 +3473,8 @@ void SourceView::process_pwd(string& pwd_output)
             }
             // FALL THROUGH
 
-        case DBG:
-        case DBX:                // 'PATH'
         case JDB:
         case PERL:
-        case XDB:
             if (pwd.contains('/', 0) && !pwd.contains(" "))
             {
                 current_pwd = pwd;
@@ -4682,7 +4600,7 @@ void SourceView::update_properties_panel(BreakpointPropertiesInfo *info)
             can_enable  = gdb->can_enable();
 
         if (bp->dispo() != BPDEL)
-            can_maketemp = (gdb->type() == GDB || gdb->type() == PYDB);
+            can_maketemp = (gdb->type() == GDB);
 
         if (bp->type() == WATCHPOINT)
             can_print = true;
@@ -4703,9 +4621,7 @@ void SourceView::update_properties_panel(BreakpointPropertiesInfo *info)
     set_sensitive(info->condition,           gdb->has_condition_command());
     set_sensitive(XtParent(info->condition), gdb->has_condition_command());
 
-    bool can_record = ((gdb->type() == GDB 
-                        || gdb->type() == PYDB || gdb->type() == BASH)
-                       && !gdb->recording());
+    bool can_record = ((gdb->type() == GDB|| gdb->type() == BASH) && !gdb->recording());
     bool can_edit   = gdb->has_breakpoint_commands() && !gdb->recording();
     set_sensitive(info->record,    can_record);
     set_sensitive(info->end,       gdb->recording());
@@ -4725,7 +4641,6 @@ static string cond_filter(const string& cmd)
     switch (gdb->type())
     {
     case GDB:
-    case PYDB:
         if (cmd.contains("cond", 0))
         {
             // Skip command
@@ -4739,31 +4654,10 @@ static string cond_filter(const string& cmd)
         }
         break;
 
-    case DBX:
-        if (cmd.contains("if "))
-        {
-            string arg = cmd.after("if ");
-            strip_space(arg);
-            return arg;
-        }
-        break;
-
-    case XDB:
-        if (cmd.contains("{if "))
-        {
-            string arg = cmd.after("if ");
-            if (arg.contains("{}"))
-                arg = arg.before("{}");
-            strip_space(arg);
-            return arg;
-        }
-        break;
-
     case JDB:
         // No conditions in JDB
         break;
 
-    case DBG:
     case BASH:
     case MAKE:
     case PERL:
@@ -5367,9 +5261,7 @@ void SourceView::process_breakpoints(string& info_breakpoints_output)
                            count);
 
     setLabelList(breakpoint_list_w, breakpoint_list, selected, count,
-                 (gdb->type() == GDB || 
-                  gdb->type() == DBG || 
-                  gdb->type() == PYDB) && count > 1, false);
+                 gdb->type() == GDB && count > 1, false);
 
     UpdateBreakpointButtonsCB(breakpoint_list_w, XtPointer(0), XtPointer(0));
 
@@ -5455,20 +5347,12 @@ void SourceView::SelectFrameCB (Widget w, XtPointer, XtPointer call_data)
     switch (gdb->type())
     {
     case BASH:
-    case DBG:
     case GDB:
     case MAKE:
-    case PYDB:
         // GDB frame output is caught by our routines.
         gdb_command(gdb->frame_command(count - cbs->item_position));
         break;
     
-    case XDB:
-        // XDB frame output is caught by our routines.
-        gdb_command(gdb->frame_command(cbs->item_position - 1));
-        break;
-
-    case DBX:
     case JDB:
     case PERL:
         if (gdb->has_frame_command())
@@ -5596,15 +5480,12 @@ void SourceView::process_where(const string& where_output)
     frame_list = frames.data();
     count = frames.size();
 
-    if (gdb->type() != XDB)
+    // Invert list such that `Up' and `Down' make sense
+    for (i = 0; i < count / 2; i++)
     {
-        // Invert list such that `Up' and `Down' make sense
-        for (i = 0; i < count / 2; i++)
-        {
-            string tmp = frame_list[i];
-            frame_list[i] = frame_list[count - i - 1];
-            frame_list[count - i - 1] = tmp;
-        }
+        string tmp = frame_list[i];
+        frame_list[i] = frame_list[count - i - 1];
+        frame_list[count - i - 1] = tmp;
     }
 
     // Make sure we have a minimum width
@@ -5668,23 +5549,9 @@ void SourceView::process_frame(string& frame_output)
         switch (gdb->type())
         {
         case BASH:
-         case DBG:
         case GDB:
         case MAKE:
-        case PYDB:
             frame_nr = frame_output.after(0);
-            break;
-
-        case DBX:
-            frame_nr = frame_output;
-
-            // Sun DBX 4.0 issues `=>' before current frame
-            if (frame_nr.contains("=>", 0))
-                frame_nr = frame_nr.after("=>");
-            break;
-
-        case XDB:
-            frame_nr = frame_output.after(" = ", -1);
             break;
 
         case JDB:
@@ -5703,7 +5570,7 @@ void SourceView::process_frame(string& frame_output)
         int frame = get_positive_nr(frame_nr);
 
         // In GDB, the lowest frame is #0, in DBX and JDB, it is #1
-        if (gdb->type() == DBX || gdb->type() == JDB)
+        if (gdb->type() == JDB)
             frame--;
 
         process_frame(frame);
@@ -5752,19 +5619,13 @@ void SourceView::process_frame(int frame)
         switch (gdb->type())
         {
         case BASH:
-        case DBG:
-        case DBX:
         case GDB:
         case JDB:
         case MAKE:
-        case PYDB:
         case PERL:
             pos = count - frame;
             break;
 
-        case XDB:
-            pos = frame + 1;
-            break;
         case DEBUGGER_INVALID:
             break;
         }
@@ -6069,22 +5930,11 @@ void SourceView::process_threads(string& threads_output)
     }
 
     case BASH:
-    case DBG:
-    case DBX:
     case MAKE:
     case PERL:
-    case PYDB:
-    case XDB:
     {
-        if (gdb->type() == DBX && gdb->isSunDBX())
-        {
-            for (int i = 0; i < count; i++)
-              selected[i] = thread_list[i].contains('>', 1);
-        } else
-        {
-            for (int i = 0; i < count; i++)
-              selected[i] = false;
-        }
+        for (int i = 0; i < count; i++)
+            selected[i] = false;
         break;
     }
     case DEBUGGER_INVALID:
@@ -6123,21 +5973,9 @@ void SourceView::refresh_threads(bool all_threadgroups)
         break;
     }
 
-    case DBX:
-    {
-        if (gdb->isSunDBX())
-        {
-            string threads = gdb_question("threads");
-            process_threads(threads);
-        }
-        break;
-    }
     case BASH:
-    case DBG:
     case MAKE:
     case PERL:
-    case PYDB:
-    case XDB:
     case DEBUGGER_INVALID:
         // No threads.
         break;
@@ -6181,9 +6019,7 @@ void SourceView::SelectThreadCB(Widget, XtPointer, XtPointer)
         // Make single thread the default thread.
         gdb_command("thread " + itostring(threads[0]));
     }
-    else if (threads.size() == 0 &&
-             ( gdb->type() == JDB || (gdb->type() == DBX && gdb->isSunDBX()) )
-             )
+    else if (threads.size() == 0 && gdb->type() == JDB)
     {
         // Check if we have selected a threadgroup
         XmStringTable selected_items;
@@ -8123,20 +7959,14 @@ bool SourceView::get_state(std::ostream& os)
     {
     case BASH:
     case GDB:
-    case PYDB:
         os << "info line " << line_of_cursor() << '\n';
         break;
 
-    case DBG:
-    case DBX:
     case MAKE:
     case JDB:
     case PERL:
         break;                        // FIXME
 
-    case XDB:
-        os << "v " << line_of_cursor() << '\n';
-        break;
     case DEBUGGER_INVALID:
         break;
     }

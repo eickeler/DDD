@@ -468,25 +468,10 @@ static XrmOptionDescRec options[] = {
 { XRMOPTSTR("-bash"),                  XRMOPTSTR(XtNdebugger),             
                                         XrmoptionNoArg,  XPointer("bash") },
 
-{ XRMOPTSTR("--dbg"),                  XRMOPTSTR(XtNdebugger),             
-                                        XrmoptionNoArg,  XPointer("dbg") },
-{ XRMOPTSTR("-dbg"),                   XRMOPTSTR(XtNdebugger),             
-                                        XrmoptionNoArg,  XPointer("dbg") },
-
-{ XRMOPTSTR("--dbx"),                  XRMOPTSTR(XtNdebugger),             
-                                        XrmoptionNoArg,  XPointer("dbx") },
-{ XRMOPTSTR("-dbx"),                   XRMOPTSTR(XtNdebugger),             
-                                        XrmoptionNoArg,  XPointer("dbx") },
-
 { XRMOPTSTR("--gdb"),                  XRMOPTSTR(XtNdebugger),             
                                         XrmoptionNoArg,  XPointer("gdb") },
 { XRMOPTSTR("-gdb"),                   XRMOPTSTR(XtNdebugger),             
                                         XrmoptionNoArg,  XPointer("gdb") },
-
-{ XRMOPTSTR("--ladebug"),              XRMOPTSTR(XtNdebugger),            
-                                        XrmoptionNoArg, XPointer("ladebug") },
-{ XRMOPTSTR("-ladebug"),                     XRMOPTSTR(XtNdebugger),            
-                                        XrmoptionNoArg, XPointer("ladebug") },
 
 { XRMOPTSTR("--jdb"),                  XRMOPTSTR(XtNdebugger),             
                                         XrmoptionNoArg,  XPointer("jdb") },
@@ -503,20 +488,10 @@ static XrmOptionDescRec options[] = {
 { XRMOPTSTR("-perl"),                  XRMOPTSTR(XtNdebugger),             
                                         XrmoptionNoArg,  XPointer("perl") },
 
-{ XRMOPTSTR("--pydb"),                 XRMOPTSTR(XtNdebugger),             
-                                        XrmoptionNoArg,  XPointer("pydb") },
-{ XRMOPTSTR("-pydb"),                  XRMOPTSTR(XtNdebugger),             
-                                        XrmoptionNoArg,  XPointer("pydb") },
-
 { XRMOPTSTR("--wdb"),                  XRMOPTSTR(XtNdebugger),            
                                         XrmoptionNoArg, XPointer("wdb") },
 { XRMOPTSTR("-wdb"),                     XRMOPTSTR(XtNdebugger),            
                                         XrmoptionNoArg, XPointer("wdb") },
-
-{ XRMOPTSTR("--xdb"),                  XRMOPTSTR(XtNdebugger),             
-                                        XrmoptionNoArg,  XPointer("xdb") },
-{ XRMOPTSTR("-xdb"),                   XRMOPTSTR(XtNdebugger),             
-                                        XrmoptionNoArg,  XPointer("xdb") },
 
 { XRMOPTSTR("--trace"),                XRMOPTSTR(XtNtrace),                
                                         XrmoptionNoArg,  XPointer(ON) },
@@ -812,9 +787,6 @@ static XtActionsRec actions [] = {
     {XTARECSTR("ddd-previous-tab-group"), prev_tab_groupAct},
     {XTARECSTR("ddd-get-focus"),          get_focusAct},
     {XTARECSTR("ddd-select-all"),         select_allAct},
-#if XmVersion < 2000
-    {XTARECSTR("toggle-overstrike"),      toggleOverstrikeAct},
-#endif
 };
 
 
@@ -1427,22 +1399,14 @@ static MMDesc keyboard_focus_menu [] =
 };
 
 static Widget set_debugger_bash_w;
-static Widget set_debugger_dbg_w;
-static Widget set_debugger_dbx_w;
 static Widget set_debugger_gdb_w;
 static Widget set_debugger_jdb_w;
 static Widget set_debugger_make_w;
 static Widget set_debugger_perl_w;
-static Widget set_debugger_pydb_w;
-static Widget set_debugger_xdb_w;
 static MMDesc debugger_menu [] = 
 {
     { "bash", MMToggle, { dddSetDebuggerCB, XtPointer(BASH) },
       0, &set_debugger_bash_w, 0, 0 },
-    { "dbg", MMToggle, { dddSetDebuggerCB, XtPointer(DBG) },
-      0, &set_debugger_dbg_w, 0, 0 },
-    { "dbx", MMToggle, { dddSetDebuggerCB, XtPointer(DBX) },
-      0, &set_debugger_dbx_w, 0, 0 },
     { "gdb", MMToggle, { dddSetDebuggerCB, XtPointer(GDB) },
       0, &set_debugger_gdb_w, 0, 0 },
     { "jdb", MMToggle, { dddSetDebuggerCB, XtPointer(JDB) },
@@ -1451,10 +1415,6 @@ static MMDesc debugger_menu [] =
       0, &set_debugger_make_w, 0, 0 },
     { "perl", MMToggle, { dddSetDebuggerCB, XtPointer(PERL) },
       0, &set_debugger_perl_w, 0, 0 },
-    { "pydb", MMToggle, { dddSetDebuggerCB, XtPointer(PYDB) },
-      0, &set_debugger_pydb_w, 0, 0 },
-    { "xdb", MMToggle, { dddSetDebuggerCB, XtPointer(XDB) },
-      0, &set_debugger_xdb_w, 0, 0 },
     MMEnd
 };
 
@@ -3422,15 +3382,11 @@ static void set_shortcut_menu(DataDisp *data_disp)
     {
         case DEBUGGER_INVALID: display_shortcuts = ""; break;
         case BASH: display_shortcuts = app_data.bash_display_shortcuts; break;
-        case DBG:  display_shortcuts = app_data.dbg_display_shortcuts;  break;
-        case DBX:  display_shortcuts = app_data.dbx_display_shortcuts;  break;
         case GDB:  display_shortcuts = app_data.gdb_display_shortcuts;  break;
         case JDB:  display_shortcuts = app_data.jdb_display_shortcuts;  break;
         case MAKE: display_shortcuts = app_data.bash_display_shortcuts; break;
         //    case MAKE: display_shortcuts = app_data.make_display_shortcuts; break;
         case PERL: display_shortcuts = app_data.perl_display_shortcuts; break;
-        case PYDB: display_shortcuts = app_data.pydb_display_shortcuts; break;
-        case XDB:  display_shortcuts = app_data.xdb_display_shortcuts;  break;
     }
     set_shortcut_menu(data_disp, display_shortcuts);
 }
@@ -3920,14 +3876,10 @@ void update_options()
     get_debugger_type(app_data.debugger, debugger_type);
 
     set_toggle(set_debugger_bash_w, debugger_type == BASH);
-    set_toggle(set_debugger_dbg_w,  debugger_type == DBG);
-    set_toggle(set_debugger_dbx_w,  debugger_type == DBX);
     set_toggle(set_debugger_gdb_w,  debugger_type == GDB);
     set_toggle(set_debugger_jdb_w,  debugger_type == JDB);
     set_toggle(set_debugger_make_w, debugger_type == MAKE);
     set_toggle(set_debugger_perl_w, debugger_type == PERL);
-    set_toggle(set_debugger_pydb_w, debugger_type == PYDB);
-    set_toggle(set_debugger_xdb_w,  debugger_type == XDB);
     set_toggle(auto_debugger_w, app_data.auto_debugger);
 
     set_toggle(splash_screen_w, app_data.splash_screen);
@@ -4446,12 +4398,8 @@ static void ResetStartupPreferencesCB(Widget, XtPointer, XtPointer)
     DebuggerType debugger_type;
     bool type_ok = get_debugger_type(initial_app_data.debugger, debugger_type);
     notify_set_toggle(set_debugger_bash_w, type_ok && debugger_type == BASH);
-    notify_set_toggle(set_debugger_dbg_w,  type_ok && debugger_type == DBG);
-    notify_set_toggle(set_debugger_dbx_w,  type_ok && debugger_type == DBX);
     notify_set_toggle(set_debugger_gdb_w,  type_ok && debugger_type == GDB);
     notify_set_toggle(set_debugger_jdb_w,  type_ok && debugger_type == JDB);
-    notify_set_toggle(set_debugger_pydb_w, type_ok && debugger_type == PYDB);
-    notify_set_toggle(set_debugger_xdb_w,  type_ok && debugger_type == XDB);
     notify_set_toggle(set_debugger_perl_w, type_ok && debugger_type == PERL);
     notify_set_toggle(auto_debugger_w,
                       !type_ok || initial_app_data.auto_debugger);
@@ -5286,13 +5234,8 @@ void update_arg_buttons()
 
     set_sensitive(stack_w,     !undoing);
     set_sensitive(registers_w, gdb->has_regs_command() && !undoing);
-    set_sensitive(threads_w,   (gdb->type() == GDB
-                                || gdb->type() == JDB
-                                || (gdb->type() == DBX && gdb->isSunDBX())
-                                ) &&
-                                !undoing);
-    set_sensitive(infos_w,     (gdb->type() == GDB || gdb->type() == PYDB) &&
-                                !undoing);
+    set_sensitive(threads_w,   (gdb->type() == GDB || gdb->type() == JDB) && !undoing);
+    set_sensitive(infos_w,     (gdb->type() == GDB) && !undoing);
 }
 
 // Arg changed - re-label buttons
@@ -6104,6 +6047,7 @@ static void setup_cut_copy_paste_bindings(XrmDatabase db)
     switch (app_data.cut_copy_paste_bindings)
     {
         case KDEBindings:
+        default:
             resources =
                 "*editMenu.cut.acceleratorText: @accel Ctrl+X\n"
                 "*editMenu.copy.acceleratorText: @accel Ctrl+C\n"
@@ -7037,8 +6981,6 @@ static void setup_environment()
             put_environment("LANG", "C.UTF-8");
         // fallthrough
         case BASH:
-        case DBG:
-        case DBX:
         case MAKE:
         case PERL:
             // The debugger console has few capabilities.
@@ -7046,9 +6988,7 @@ static void setup_environment()
             put_environment("TERM", "dumb");
             break;
 
-        case XDB:
         case JDB:
-        case PYDB:
             // In these debuggers, we have no means to set the TTY type
             // afterwards.  Set the execution TTY type right now.
             put_environment("TERM", app_data.term_type);
@@ -7117,9 +7057,7 @@ static void setup_options(int& argc, const char *argv[],
         }
 
 #if FIXED
-        if ( arg == "-python"   || arg == "--python" )
-          arg = "-pydb";
-        else if ( arg == "-mdb" || arg == "--mdb" )
+        if ( arg == "-mdb" || arg == "--mdb" )
           arg = "--make";
         else if ( arg == "-bashdb" || arg == "--bashdb" )
           arg = "--bash";
@@ -7128,14 +7066,10 @@ static void setup_options(int& argc, const char *argv[],
 #endif
 
         if ( arg == "--bash"    || arg == "-bash" 
-             || arg == "--dbg"  || arg == "-dbg"
-             || arg == "--dbx"  || arg == "-dbx"
              || arg == "--gdb"  || arg == "-gdb"
              || arg == "--jdb"  || arg == "-jdb"
              || arg == "--make" || arg == "-make"
-             || arg == "--pydb" || arg == "-pydb"
-             || arg == "--perl" || arg == "-perl"
-             || arg == "--xdb"  || arg == "-xdb" )
+             || arg == "--perl" || arg == "-perl")
         {
             gdb_name = arg.after('-', -1);
             gdb_option_pos    = i;
@@ -7341,16 +7275,11 @@ static void setup_options()
     set_sensitive(print_examine_w,      gdb->has_examine_command());
     set_sensitive(cache_machine_code_w, gdb->type() == GDB);
 
-    if (gdb->type() == DBG) {
-        app_data.use_source_path = true;
-        set_toggle(set_refer_base_w, false);
-        set_toggle(set_refer_path_w, true);
-    };
 
-    set_sensitive(set_refer_base_w, gdb->type() != GDB && gdb->type() != DBG);
-    set_sensitive(set_refer_path_w, gdb->type() != GDB && gdb->type() != DBG);
-    set_sensitive(refer_sources_w,  gdb->type() != GDB && gdb->type() != DBG);
-    
+    set_sensitive(set_refer_base_w, gdb->type() != GDB);
+    set_sensitive(set_refer_path_w, gdb->type() != GDB);
+    set_sensitive(refer_sources_w,  gdb->type() != GDB);
+
     set_sensitive(edit_watchpoints_w, gdb->has_watch_command() != 0);
 
     set_sensitive(command_separate_exec_window_w, gdb->has_redirection());
@@ -7362,7 +7291,7 @@ static void setup_options()
     set_sensitive(source_file_menu[FileItems::OpenCore].widget,     have_core);
     set_sensitive(data_file_menu[FileItems::OpenCore].widget,       have_core);
 
-    bool have_exec = gdb->has_exec_files() || gdb->type() == PERL || gdb->type() == DBG;
+    bool have_exec = gdb->has_exec_files() || gdb->type() == PERL;
     manage_child(command_file_menu[FileItems::OpenFile].widget,     have_exec);
     manage_child(source_file_menu[FileItems::OpenFile].widget,      have_exec);
     manage_child(data_file_menu[FileItems::OpenFile].widget,        have_exec);
@@ -7400,25 +7329,19 @@ static void setup_options()
     set_sensitive(source_file_menu[FileItems::CD].widget,             have_cd);
     set_sensitive(data_file_menu[FileItems::CD].widget,               have_cd);
 
-    bool have_settings = (gdb->type() != XDB);
-    set_sensitive(command_edit_menu[EditItems::Settings].widget,have_settings);
-    set_sensitive(source_edit_menu[EditItems::Settings].widget, have_settings);
-    set_sensitive(data_edit_menu[EditItems::Settings].widget,   have_settings);
+    set_sensitive(command_edit_menu[EditItems::Settings].widget, true);
+    set_sensitive(source_edit_menu[EditItems::Settings].widget, true);
+    set_sensitive(data_edit_menu[EditItems::Settings].widget,   true);
 
-    set_sensitive(complete_w,  gdb->type() == BASH || gdb->type() == GDB 
-                  || gdb->type() == PYDB);
+    set_sensitive(complete_w,  gdb->type() == BASH || gdb->type() == GDB);
     set_sensitive(define_w,    gdb->type() == GDB);
     set_sensitive(signals_w,   gdb->type() == GDB);
 
     set_sensitive(set_debugger_bash_w, have_cmd("bashdb"));
-    set_sensitive(set_debugger_dbg_w,  have_cmd("dbg"));
-    set_sensitive(set_debugger_dbx_w,  have_cmd("dbx") || have_cmd("ladebug"));
     set_sensitive(set_debugger_gdb_w,  have_cmd("gdb"));
     set_sensitive(set_debugger_jdb_w,  have_cmd("jdb"));
     set_sensitive(set_debugger_make_w, have_cmd("remake"));
     set_sensitive(set_debugger_perl_w, have_cmd("perl"));
-    set_sensitive(set_debugger_pydb_w, have_cmd("pydb"));
-    set_sensitive(set_debugger_xdb_w,  have_cmd("xdb"));
 
     bool can_dump = (gdb->type() == JDB);
     // (gdb->print_command("", true) != gdb->print_command("", false));

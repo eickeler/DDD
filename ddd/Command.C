@@ -123,38 +123,15 @@ void translate_command(string& command)
 {
     switch(gdb->type())
     {
-    case XDB:
-	// Although we have defined these as aliases, we translate
-	// them anyway.  This way, DDD can find the documentation
-	// (which won't work for aliases).
-	if (command == "run")
-	    command = "r";
-	else if (command == "cont")
-	    command = "c";
-	else if (command == "next")
-	    command = "S";
-	else if (command == "step")
-	    command = "s";
-	else if (command == "quit")
-	    command = "q";
-	break;
-
     case JDB:
 	// Typing ^C at JDB kills it, which is not what the user
 	// expects.  Simply suspend all threads instead.
 	if (command == '\003')
 	    command = "suspend";
 
-	// FALL THROUGH
-    case DBX:
-	// DBX and JDB use `step up' instead of `finish'.
+	// JDB uses `step up' instead of `finish'.
 	if (command == "finish")
 	    command = "step up";
-	break;
-
-    case PYDB:
-	if (command == "cont")
-	  command = "continue";
 	break;
 
     case PERL:
@@ -176,7 +153,6 @@ void translate_command(string& command)
 	break;
 
     case BASH:
-    case DBG:  // I think this is right.
     case GDB:
     case MAKE:
     default:

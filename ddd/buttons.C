@@ -194,12 +194,6 @@ static string gdbHelp(string original_command)
 	command = "step";
     }
 
-    if (gdb->type() == DBX && original_command == "step up")
-    {
-	// Don't ask for `step up'; ask for `step' instead.
-	command = "step";
-    }
-
     if (gdb->type() == PERL)
     {
 	// Perl help has only one argument
@@ -263,19 +257,6 @@ static string gdbHelp(string original_command)
 	}
     }
 
-    if (help == NO_GDB_ANSWER && gdb->type() == DBX)
-    {
-	const string cmd  = command.before(rxwhite);
-	string base = command.after(rxwhite);
-	base.gsub(' ', '_');
-
-	if (cmd == "set" || cmd == "dbxenv")
-	{
-	    // Ask DBX for help on DBXENV command
-	    help = get_dbx_help(cmd, base);
-	}
-    }
-
     if (help == NO_GDB_ANSWER && gdb->type() != JDB)
     {
 	// Ask debugger for help
@@ -302,58 +283,6 @@ void clear_help_cache(const string& command)
 	help_cache.remove(command);
 }
 
-
-// Return DBX 3.2 one-liner help.
-static string gdbTip(const string& command)
-{
-    static bool entered = false;
-    if (entered)
-	return NO_GDB_ANSWER;
-    entered = true;
-
-    string tip = NO_GDB_ANSWER;
-
-    if (gdb->type() == DBX)
-    {
-	static string commands = NO_GDB_ANSWER;
-	if (commands == NO_GDB_ANSWER)
-	{
-	    commands = gdb_question("commands", -1, true);
-	    if (!is_known_command(commands))
-		commands = "";
-	}
-
-	int start = 0;
-	for (;;)
-	{
-	    int i = commands.index(command, start);
-	    if (i < 0)
-		break;
-            int lastfound = i;
-	    while (i > 0 
-		   && commands[i - 1] != '\n' 
-		   && isspace(commands[i - 1]))
-		i--;
-	    if (i == 0 || commands[i - 1] == '\n')
-	    {
-		string t = commands.from(i);
-		t = t.before('\n');
-		strip_space(t);
-
-		if (t.length() > command.length()) // Simple sanity check
-		    tip = t;
-		break;
-	    }
-
-	    start = lastfound + 1;
-	}
-    }
-
-    entered = false;
-    return tip;
-}
-
-
 static string gdbSettingsValue(const string& command)
 {
     switch (gdb->type())
@@ -361,7 +290,6 @@ static string gdbSettingsValue(const string& command)
     case BASH:
     case GDB:
     case MAKE:
-    case PYDB:
 	if (command.contains("set ", 0))
 	{
 	    string value = gdb_question("show " + command.after(rxwhite));
@@ -372,11 +300,8 @@ static string gdbSettingsValue(const string& command)
 	}
 	break;
 
-    case DBG:
-    case DBX:
     case JDB:
     case PERL:
-    case XDB:
     case DEBUGGER_INVALID:
 	return NO_GDB_ANSWER;		// FIXME
     }
@@ -702,47 +627,11 @@ static MString gdbDefaultButtonText(Widget widget, XEvent *,
 	    return rm("Redo next action");
     }
 
-    string tip = NO_GDB_ANSWER;
-    if (tip == NO_GDB_ANSWER)
-	tip = gdbTip(help_name);
-    if (tip == NO_GDB_ANSWER)
-	tip = gdbHelp(help_name);
-
+    string tip = gdbHelp(help_name);
     if (tip == NO_GDB_ANSWER)
 	return MString(0, true);
 
     strip_leading_space(tip);
-
-    if (gdb->type() == DBX)
-    {
-	if (!tip.contains(command, 0))
-	{
-	    // Sometimes, multiple command are listed in one help text.
-	    // Be sure to fetch the correct variant.
-	    int index = tip.index("\n" + command);
-	    if (index > 0)
-		tip = tip.after(index);
-
-	    // Fix Sun DBX `step up' help
-	    tip.gsub("... and ", "Step ");
-	}
-
-	if (tip.contains(command + " -", 0))
-	{
-	    // Solaris DBX first describes `kill -l', then `kill'.
-	    // Check for this.
-	    string t = tip.from(command + "  ", 0);
-	    if (!t.empty())
-		tip = t;
-	}
-    }
-
-    if (gdb->type() == PYDB)
-    {
-	// PYDB states the command in the first line
-	tip = tip.after('\n');
-	strip_leading_space(tip);
-    }
 
     if (gdb->type() == PERL)
     {
@@ -772,44 +661,6 @@ static MString gdbDefaultButtonText(Widget widget, XEvent *,
     
     strip_through(tip, " # ");
     strip_through(tip, " - ");
-
-    if (gdb->type() == DBX && !tip.empty() && !isupper(tip[0]))
-    {
-	// Avoid giving help like `step <count>' on `step'.  This happens
-	// with AIX DBX, where the help looks like
-	// "run [<arguments>] [< <filename>] [> <filename>] \n"
-	// "                    [>> <filename>] [>! <filename>] \n"
-	// "                    [2> <filename>] [2>> <filename>] \n"
-	// "                    [>& <filename>] [>>& <filename>] \n"
-	// "\tStart executing the object file, passing arguments as\n"
-	// "\tcommand line arguments [...]"
-
-	string t = tip.from(rxuppercase);
-	if (t.contains("\n" + base))
-	    t = t.before("\n" + base);
-
-	t.gsub('\n', ' ');
-	t.gsub('\t', ' ');
-	t.gsub("  ", " ");
-
-	if (t.contains('.'))
-	    t = t.before('.');
-	if (t.contains(';'))
-	    t = t.before(';');
-
-	// Fix AIX `down' help
-	t.gsub(", which is used for resolving names,", "");
-
-	if (t.length() > 0)
-	    tip = t;
-    }
-
-    if (gdb->type() == XDB)
-    {
-	// Get rid of XXX [number] as in `S [number] Single step, step...'
-	// Bob Wiegand <robert.e.wiegand.1@gsfc.nasa.gov>
-	strip_through(tip, "]");
-    }
 
     tip = tip.from(rxalpha);
     strip_space(tip);
@@ -1495,14 +1346,10 @@ static void create_buttons_dialog(Widget parent)
     switch (gdb->type())
     {
     case BASH: str = &app_data.bash_display_shortcuts; break;
-    case DBG:  str = &app_data.dbg_display_shortcuts;  break;
-    case DBX:  str = &app_data.dbx_display_shortcuts;  break;
     case GDB:  str = &app_data.gdb_display_shortcuts;  break;
     case JDB:  str = &app_data.jdb_display_shortcuts;  break;
     case MAKE: str = &app_data.make_display_shortcuts; break;
     case PERL: str = &app_data.perl_display_shortcuts; break;
-    case PYDB: str = &app_data.pydb_display_shortcuts; break;
-    case XDB:  str = &app_data.xdb_display_shortcuts;  break;
     case DEBUGGER_INVALID: break;
     }
 
@@ -1576,14 +1423,10 @@ void refresh_button_editor()
     switch (gdb->type())
     {
     case BASH: str = &app_data.bash_display_shortcuts; break;
-    case DBG:  str = &app_data.dbg_display_shortcuts;  break;
-    case DBX:  str = &app_data.dbx_display_shortcuts;  break;
     case GDB:  str = &app_data.gdb_display_shortcuts;  break;
     case JDB:  str = &app_data.jdb_display_shortcuts;  break;
     case MAKE: str = &app_data.make_display_shortcuts; break;
     case PERL: str = &app_data.perl_display_shortcuts; break;
-    case PYDB: str = &app_data.pydb_display_shortcuts; break;
-    case XDB:  str = &app_data.xdb_display_shortcuts;  break;
     case DEBUGGER_INVALID: break;
     }
 

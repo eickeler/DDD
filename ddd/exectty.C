@@ -392,67 +392,6 @@ static int gdb_set_tty(string tty_name = "",
         }
         break;
 
-        case DBX:
-        {
-            if (app_data.use_tty_command && gdb->has_run_io_command())
-            {
-                if (tty_name != gdb_tty)
-                {
-                    // Issue `dbxenv run_io pty' and `dbxenv run_pty' commands
-                    // to perform redirection
-                    string command = string("dbxenv run_io pty");
-                    string reply = gdb_question(command);
-
-                    if (reply == NO_GDB_ANSWER)
-                    {
-                        if (!silent)
-                            post_error("DBX I/O error: cannot send "
-                                    "dbxenv run_io command",
-                                    "tty_command_error", origin);
-                        return -1;
-                    }
-                    else if (!reply.empty())
-                    {
-                        if (!silent)
-                            post_gdb_message(reply, true, origin);
-                        return -1;
-                    }
-                    else
-                    {
-                        command = "dbxenv run_pty " + tty_name;
-                        reply = gdb_question(command);
-
-                        if (reply == NO_GDB_ANSWER)
-                        {
-                            if (!silent)
-                                post_error("DBX I/O error: cannot send "
-                                        "dbxenv run_pty command",
-                                        "tty_command_error", origin);
-                            return -1;
-                        }
-                        else if (!reply.empty())
-                        {
-                            if (!silent)
-                                post_gdb_message(reply, true, origin);
-                            return -1;
-                        }
-                        else
-                            gdb_tty = tty_name;
-                    }
-                }
-            }
-
-            // Set remote terminal type
-            if (gdb->has_setenv_command())
-            {
-                int ok = set_term_env("setenv TERM " + term_type, term_type,
-                                    origin, silent);
-                if (!ok)
-                    return ok;
-            }
-        }
-        break;
-
         case PERL:
         {
             // Set remote terminal type
@@ -484,10 +423,7 @@ static int gdb_set_tty(string tty_name = "",
 
         case BASH:
         case MAKE:
-        case DBG:
         case JDB:
-        case PYDB:        // for now
-        case XDB:
         case DEBUGGER_INVALID:
             // No way to set environment variables
             break;
@@ -629,35 +565,6 @@ static void redirect_process(string& command,
             break;
         }
 
-        case DBX:
-            if (gdb->has_err_redirection())
-            {
-                // DEC DBX and AIX DBX use csh-style redirection.
-                if (!has_redirection(args, ">"))
-                    gdb_redirection +=  " >& " + tty_name;
-            }
-            else
-            {
-                // SUN DBX 3.x interprets `COMMAND 2>&1' such that COMMAND
-                // runs in the background.
-
-                // Tuomo Takkula <tuomo@cs.chalmers.se> reports that SUN DBX
-                // (4.0 and later) cannot even parse '2>' properly.
-
-                // Consequence: Play it safe.  Do not redirect stderr.
-                if (!has_redirection(args, ">"))
-                    gdb_redirection += " > " + tty_name;
-            }
-            break;
-
-        case XDB:
-            // XDB uses ksh-style redirection.
-            add_sh_redirection(gdb_redirection, tty_name, args);
-            break;
-
-        case DBG:
-            break;                        // Don't know if it's there.
-
         case JDB:
             break;                        // No redirection in JDB
 
@@ -666,9 +573,6 @@ static void redirect_process(string& command,
 
         case MAKE:
             break;                        // No redirection in MAKE (for now)
-
-        case PYDB:
-            break;                        // No redirection in PYDB (for now)
 
         case DEBUGGER_INVALID:
             break;

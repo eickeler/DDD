@@ -147,14 +147,10 @@ char GDBAgent_rcsid[] =
 #include "config_data.h"
 #include "GDBAgent.h"
 #include "GDBAgent_BASH.h"
-#include "GDBAgent_DBG.h"
-#include "GDBAgent_DBX.h"
 #include "GDBAgent_GDB.h"
 #include "GDBAgent_JDB.h"
 #include "GDBAgent_MAKE.h"
 #include "GDBAgent_PERL.h"
-#include "GDBAgent_PYDB.h"
-#include "GDBAgent_XDB.h"
 #include "base/cook.h"
 #include "ddd.h"
 #include "string-fun.h"
@@ -350,20 +346,12 @@ GDBAgent::Create (XtAppContext app_context,
     {
 	case BASH:
 	    return (GDBAgent *) new GDBAgent_BASH (app_context, gdb_call); break;
-	case DBG:
-	    return (GDBAgent *) new GDBAgent_DBG (app_context, gdb_call); break;
-	case DBX:
-	    return (GDBAgent *) new GDBAgent_DBX (app_context, gdb_call); break;
 	case GDB:
 	    return (GDBAgent *) new GDBAgent_GDB (app_context, gdb_call); break;
 	case JDB:
 	    return (GDBAgent *) new GDBAgent_JDB (app_context, gdb_call); break;
 	case PERL:
 	    return (GDBAgent *) new GDBAgent_PERL (app_context, gdb_call); break;
-	case PYDB:
-	    return (GDBAgent *) new GDBAgent_PYDB (app_context, gdb_call); break;
-	case XDB:
-	    return (GDBAgent *) new GDBAgent_XDB (app_context, gdb_call); break;
 	case MAKE:
 	    return (GDBAgent *) new GDBAgent_MAKE (app_context, gdb_call); break;
 	default:
@@ -667,7 +655,7 @@ bool GDBAgent::ends_with_yn (const string& answer) const
     if (ends_in(answer, "(yes or no) "))
 	return true;
 
-    if ((type() == XDB || type() == JDB) && ends_in(answer, "? "))
+    if ((type() == JDB) && ends_in(answer, "? "))
 	return true;
 
     return false;
@@ -718,18 +706,6 @@ string GDBAgent::requires_reply (const string& answer)
 #endif
 	if (answer.matches(rxreturn, last_line_index))
 	    return "\n";		// Keep on scrolling
-
-	if (type() == XDB)
-	{
-	    // Added regular expression for "Standard input: END" to
-	    // GDBAgent::requires_reply 
-	    // -- wiegand@kong.gsfc.nasa.gov (Robert Wiegand)
-#if RUNTIME_REGEX
-	    static regex rxxdb(".*Standard input: END.*");
-#endif
-	    if (answer.matches(rxxdb, last_line_index))
-		return "\n";	// Keep on scrolling
-	}
     }
 
     return "";
@@ -752,22 +728,6 @@ void GDBAgent::normalize_answer(string& answer) const
 // Strip annoying DBX comments
 void GDBAgent::strip_dbx_comments(string& s) const
 {
-    if (type() == DBX)
-    {
-	// Weed out annoying DBX warnings like
-	// `WARNING: terminal cannot clear to end of line'
-	for (;;)
-	{
-	    int warning = s.index("WARNING: terminal cannot ");
-	    if (warning < 0)
-		break;
-	    int eol = s.index('\n', warning) + 1;
-	    if (eol <= 0)
-		eol = s.length();
-	    s.at(warning, eol - warning) = "";
-	}
-    }
-
     // If we're verbatim, leave output unchanged.
     if (verbatim())
 	return;
@@ -832,22 +792,6 @@ void GDBAgent::strip_dbx_comments(string& s) const
 		}
 	    }
 	}
-    }
-
-    if (s.contains("dbx: warning:"))
-    {
-	// Weed out annoying DBX warnings like
-	// `dbx: warning: -r option only recognized for C++' and
-	// `dbx: warning: unknown language, 'c' assumed'
-
-#if RUNTIME_REGEX
-	static regex rxdbxwarn1("dbx: warning:[^\n]*"
-				"option only recognized for[^\n]*\n");
-	static regex rxdbxwarn2("dbx: warning:[^\n]*"
-				"unknown language[^\n]*\n");
-#endif
-	s.gsub(rxdbxwarn1, "");
-	s.gsub(rxdbxwarn2, "");
     }
 }
 
@@ -2094,9 +2038,6 @@ string GDBAgent::clear_command(string pos, bool clear_next, int first_bp)
     string line = pos;
     MapRef ref;
 
-    if (type() == DBX && !pos.contains(':') && !pos.matches(rxint))
-        pos = dbx_lookup(pos);
-
     if (pos.contains(':'))
     {
         file = pos.before(':');
@@ -2112,7 +2053,6 @@ string GDBAgent::clear_command(string pos, bool clear_next, int first_bp)
         case BASH:
         case GDB:
         case JDB:
-        case PYDB:
             return "clear " + pos;
 
         case PERL:
@@ -2175,14 +2115,7 @@ string GDBAgent::clear_command(string pos, bool clear_next, int first_bp)
             }
             break;
 
-        case DBX:
-            if (line_no > 0 && source_view->file_matches(file, source_view->name_of_file()))
-                return "clear " + line;
-            break;
-
-        case DBG:
         case MAKE:
-        case XDB:
         case DEBUGGER_INVALID:
             break;
         }

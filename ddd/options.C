@@ -2158,20 +2158,6 @@ bool get_restart_commands(string& restart, unsigned long flags)
                 es << "core " << gdb->quote_file(core) << '\n';
             break;
 
-        case DBX:
-            if (!info.file.empty() && info.file != NO_GDB_ANSWER)
-            {
-                string cmd = gdb->debug_command(info.file);
-                if (!cmd.empty())
-                {
-                    es << cmd;
-                    if (core_ok)
-                        es << " " << core;
-                    es << '\n';
-                }
-            }
-            break;
-
         case PERL:
         case BASH:
         case MAKE:
@@ -2184,9 +2170,6 @@ bool get_restart_commands(string& restart, unsigned long flags)
             }
             break;
 
-        case XDB:
-        case PYDB:
-        case DBG:
         case DEBUGGER_INVALID:
             // FIXME
             break;
@@ -2297,14 +2280,10 @@ static bool save_options_init(unsigned long flags)
     os << bool_app_value(XtNuseSourcePath, app_data.use_source_path) << '\n';
 
     string bash_settings = GDBAgent_BASH_settings;
-    string dbg_settings  = GDBAgent_DBG_settings;
-    string dbx_settings  = GDBAgent_DBX_settings;
     string gdb_settings  = GDBAgent_GDB_settings;
-    string xdb_settings  = GDBAgent_XDB_settings;
     string jdb_settings  = GDBAgent_JDB_settings;
     string make_settings = GDBAgent_MAKE_settings;
     string perl_settings = GDBAgent_PERL_settings;
-    string pydb_settings = GDBAgent_PYDB_settings;
 
     if (need_settings() || need_save_defines())
     {
@@ -2321,14 +2300,6 @@ static bool save_options_init(unsigned long flags)
             bash_settings = settings;
             break;
 
-        case DBG:
-            dbg_settings = settings;
-            break;
-
-        case DBX:
-            dbx_settings = settings;
-            break;
-
         case GDB:
             gdb_settings = settings;
             break;
@@ -2343,14 +2314,6 @@ static bool save_options_init(unsigned long flags)
 
         case PERL:
             perl_settings = settings;
-            break;
-
-        case PYDB:
-            pydb_settings = settings;
-            break;
-
-        case XDB:
-            xdb_settings = settings;
             break;
 
         case DEBUGGER_INVALID:
@@ -2562,38 +2525,24 @@ static bool save_options_init(unsigned long flags)
         }
 
         string bash_display_shortcuts = app_data.bash_display_shortcuts;
-        string dbg_display_shortcuts  = app_data.dbg_display_shortcuts;
-        string dbx_display_shortcuts  = app_data.dbx_display_shortcuts;
         string gdb_display_shortcuts  = app_data.gdb_display_shortcuts;
         string jdb_display_shortcuts  = app_data.jdb_display_shortcuts;
         string make_display_shortcuts = app_data.make_display_shortcuts;
-        string pydb_display_shortcuts = app_data.pydb_display_shortcuts;
         string perl_display_shortcuts = app_data.perl_display_shortcuts;
-        string xdb_display_shortcuts  = app_data.xdb_display_shortcuts;
 
         switch (gdb->type())
         {
         case BASH: bash_display_shortcuts = expr; break;
-        case DBG:  dbg_display_shortcuts  = expr; break;
-        case DBX:  dbx_display_shortcuts  = expr; break;
         case GDB:  gdb_display_shortcuts  = expr; break;
         case JDB:  jdb_display_shortcuts  = expr; break;
         case MAKE: make_display_shortcuts = expr; break;
         case PERL: perl_display_shortcuts = expr; break;
-        case PYDB: pydb_display_shortcuts = expr; break;
-        case XDB:  xdb_display_shortcuts  = expr; break;
         case DEBUGGER_INVALID: break;
         }
 
         if (!bash_display_shortcuts.empty())
             os << string_app_value(XtNbashDisplayShortcuts,
                                    bash_display_shortcuts.chars(), True) << '\n';
-        if (!dbg_display_shortcuts.empty())
-            os << string_app_value(XtNdbgDisplayShortcuts,
-                                   dbg_display_shortcuts.chars(), True)  << '\n';
-        if (!dbx_display_shortcuts.empty())
-            os << string_app_value(XtNdbxDisplayShortcuts,
-                                   dbx_display_shortcuts.chars(), True) << '\n';
         if (!gdb_display_shortcuts.empty())
             os << string_app_value(XtNgdbDisplayShortcuts,
                                    gdb_display_shortcuts.chars(), True) << '\n';
@@ -2606,12 +2555,6 @@ static bool save_options_init(unsigned long flags)
         if (!perl_display_shortcuts.empty())
             os << string_app_value(XtNperlDisplayShortcuts,
                                    perl_display_shortcuts.chars(), True) << '\n';
-        if (!pydb_display_shortcuts.empty())
-            os << string_app_value(XtNpydbDisplayShortcuts,
-                                   pydb_display_shortcuts.chars(), True) << '\n';
-        if (!xdb_display_shortcuts.empty())
-            os << string_app_value(XtNxdbDisplayShortcuts,
-                                   xdb_display_shortcuts.chars(), True) << '\n';
     }
 
     // Fonts

@@ -38,8 +38,8 @@
 //    must free the memory claimed by the query array.
 //-----------------------------------------------------------------------------
 
-#ifndef _DDD_GDBAgent_h
-#define _DDD_GDBAgent_h
+#ifndef DDD_GDBAgent_h
+#define DDD_GDBAgent_h
 
 #include "AppData.h"
 #include "agent/TTYAgent.h"
@@ -56,7 +56,7 @@ class BreakPoint;
 // Debugger types
 //-----------------------------------------------------------------------------
 
-enum DebuggerType {DEBUGGER_INVALID = -1, BASH, DBG, DBX, GDB, JDB, PERL, PYDB, XDB, MAKE };
+enum DebuggerType {DEBUGGER_INVALID = -1, BASH, GDB, JDB, PERL, MAKE };
 
 //-----------------------------------------------------------------------------
 // Program language
@@ -300,13 +300,6 @@ public:
 
     // Resources
     DebuggerType type()       const { return _type; }
-    bool isSunDBX()           const {
-#ifdef HAVE_SUNDBX
-                                      return type() == DBX;
-#else
-                                      return false;
-#endif
-    }
     const string title()      const { return _title; }
     bool isReadyWithPrompt()  const { return state == ReadyWithPrompt; }
     const string& prompt()    const { return last_prompt; }
@@ -488,8 +481,7 @@ public:
     // True if debugger can enable breakpoints
     bool has_enable_command() const
     { 
-      return type() == BASH || type() == DBG || type() == GDB  
-	|| type() == PYDB || type() == XDB || has_handler_command();
+      return type() == BASH || type() == GDB || has_handler_command();
     }
     bool has_disable_command() const
     {
@@ -499,38 +491,32 @@ public:
     // True if debugger can set ignore counts on breakpoints
     bool has_ignore_command() const
     {
-	return type() == DBG || type() == GDB || type() == PYDB 
-	    || type() == XDB || has_handler_command();
+	return type() == GDB || has_handler_command();
     }
 
     // True if debugger can set conditions on breakpoints
     bool has_condition_command() const
     {
-      return type() == BASH || type() == DBG || type() == GDB 
-  	  || type() == PYDB ;
+      return type() == BASH || type() == GDB;
     }
 
     // True if debugger can delete breakpoints by number
     bool has_delete_command() const
     {
-      return type() == BASH || type() == DBG || type() == DBX || type() == GDB 
-	  || type() == PYDB || type() == XDB ;
+      return type() == BASH || type() == GDB;
     }
 
     // True if debugger has volatile breakpoints (i.e. breakpoints may
     // change at any time)
     bool has_volatile_breakpoints() const
     {
-	return type() == DBG  || type() == DBX  || type() == GDB 
-	  ||   type() == MAKE || type() == PERL || type() == PYDB 
-	  ||   type() == XDB;
+	return type() == GDB || type() == MAKE || type() == PERL;
     }
 
     // True if debugger supports I/O redirection
     bool has_redirection() const
     {
-	return type() == GDB || type() == XDB || 
-	       type() == DBX || type() == PERL;
+	return type() == GDB || type() == PERL;
     }
 
     // True if debugger supports assignments
@@ -543,14 +529,13 @@ public:
     // True if debugger supports calling system functions
     bool has_system_calls() const
     {
-	return type() == GDB || type() == XDB || type() == DBX || 
-	  type() == PYDB || type() == PERL;
+	return type() == GDB || type() == PERL;
     }
 
     // True if debugger supports loading and examining executables
     bool has_exec_files() const
     {
-	return type() == GDB || type() == XDB || type() == DBX;
+	return type() == GDB;
     }
 
     // True if debugger supports loading and examining classes
@@ -562,64 +547,49 @@ public:
     // True if debugger supports loading and examining core files
     bool has_core_files() const
     {
-	return type() == GDB || type() == XDB || type() == DBX;
+	return type() == GDB;
     }
 
     // True if debugger supports separate processes (attach, detach)
     bool has_processes() const
     {
-	return type() == GDB || type() == XDB || type() == DBX;
+	return type() == GDB;
     }
 
     // True if debugger supports `cd'
     bool has_cd_command() const
     {
-      return type() == BASH || type() == GDB || type() == DBX 
-	|| type() == PERL || type() == PYDB  || type() == XDB;
+      return type() == BASH || type() == GDB || type() == PERL;
     }
 
     // True if debugger supports `shell'
     bool has_shell_command() const
     {
-      return type() == BASH 
-	|| type() == DBX 
-	|| type() == GDB 
-	|| type() == PERL 
-	|| type() == PYDB
-	|| type() == MAKE
-	|| type() == XDB;
+      return type() == BASH || type() == GDB || type() == PERL || type() == MAKE;
     }
 
     // True if debugger has numbered breakpoints
     bool has_numbered_breakpoints() const
     {
-      return type() == BASH || type() == DBG || type() == DBX || type() == GDB
-	  || type() == PYDB || type() == XDB;
+      return type() == BASH || type() == GDB;
     }
 
     // True if debugger supports temporary breakpoints
     bool has_temporary_breakpoints() const
     {
-      return type() == BASH || type() == DBG  || type() == GDB 
-	  || type() == PERL || type() == PYDB || type() == XDB 
-	  || has_when_command() ;
+      return type() == BASH || type() == GDB || type() == PERL || has_when_command();
     }
 
     // True if debugger supports breakpoint conditions
     bool has_breakpoint_conditions() const
     {
-      return type() == BASH || type() == DBG  || type() == DBX 
-	  || type() == GDB  || type() == PERL || type() == PYDB 
- 	  || type() == XDB;
+      return type() == BASH || type() == GDB  || type() == PERL;
     }
 
     // True if debugger supports breakpoint commands
     bool has_breakpoint_commands() const
     {
-        return type() == BASH || type() == GDB 
-	  || type() == MAKE || has_when_command() || type() == PERL 
-	  || type() == PYDB || type() == XDB 
-	  ;
+        return type() == BASH || type() == GDB || type() == MAKE || has_when_command() || type() == PERL;
     }
 
     // True if debugger has typed pointers, as in `(TYPE)0x0'
@@ -634,12 +604,6 @@ public:
 	return type() == JDB;
     }
 
-    // True if debugger uses `(scalar = ...)' for out-of-range enumerations
-    bool has_scalars() const
-    {
-	return type() == DBX;
-    }
-
     // True if debugger can use quotes for complex expressions
     bool has_quotes() const
     {
@@ -649,13 +613,13 @@ public:
     // True if `display X' automatically prints X
     bool display_prints_values() const
     {
-      return type() == GDB || type() == PYDB ;
+      return type() == GDB;
     }
 
     // True if debugger can enable displays
     bool has_enable_display_command() const
     {
-	return type() == GDB || type() == PYDB || type() == DBG;
+	return type() == GDB;
     }
     bool has_disable_display_command() const
     {
@@ -665,13 +629,7 @@ public:
     // True if debugger has numbered displays
     bool has_numbered_displays() const
     {
-	return type() == GDB || type() == PYDB || type() == DBG;
-    }
-
-    // True if debugger wants displays separated by `,'
-    bool wants_display_comma() const
-    {
-	return type() == DBX;
+	return type() == GDB;
     }
 
     // True if debugger has `info displays' command
@@ -680,20 +638,11 @@ public:
 	return !display_command().empty();
     }
 
-    // True if `undisplay' redisplays remaining values
-    bool has_redisplaying_undisplay() const
-    {
-	return type() == DBX;
-    }
-
     // True if debugger supports breakpoint conditions
     bool has_conditions() const
     {
 	return has_condition_command() || type() != JDB;
     }
-
-    // True if arrays are contained in braces
-    bool has_array_braces() const { return !is_ladebug(); }
 
     // True if debugger can disable breakpoints
     bool can_disable() const
@@ -705,12 +654,6 @@ public:
     bool can_enable() const
     {
 	return has_enable_command() || has_conditions();
-    }
-
-    // True if Ladebug
-    bool is_ladebug() const
-    {
-	return false;
     }
 
     // True if a minimum indent is required.  This is true for
@@ -993,5 +936,5 @@ public:
     virtual void abort();
 };
 
-#endif // _DDD_GDBAgent_h
+#endif // DDD_GDBAgent_h
 // DON'T ADD ANYTHING BEHIND THIS #endif

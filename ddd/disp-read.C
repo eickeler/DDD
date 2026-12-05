@@ -67,13 +67,9 @@ bool is_single_display_cmd (const string& cmd, GDBAgent *gdb)
 	return cmd.matches (rxsingle_display_cmd);
 
     case BASH:
-    case DBG:
-    case DBX:
     case JDB:
     case MAKE:
     case PERL:
-    case PYDB:
-    case XDB:
     case DEBUGGER_INVALID:
 	return false;
     }
@@ -327,7 +323,7 @@ bool is_assign_cmd(const string& cmd, GDBAgent *gdb)
 
     return cmd.matches(rxset1_cmd) || 
 	((type == GDB || type == JDB) && cmd.matches(rxset2_cmd)) ||
-	((type == PYDB || type == PERL) && cmd.matches(rxset3_cmd));
+	((type == PERL) && cmd.matches(rxset3_cmd));
 }
 
 // Get assigned variable
@@ -394,25 +390,12 @@ bool is_file_cmd (const string& cmd, GDBAgent *gdb)
     switch (gdb->type())
     {
     case GDB:
-    case PYDB:
-    case DBG:
     {
 #if RUNTIME_REGEX
 	static regex rxfile_cmd("[ \t]*(file|load)([ \t]+.*)?");
 #endif
 	return cmd.matches (rxfile_cmd);
     }
-
-    case DBX:
-    {
-#if RUNTIME_REGEX
-	static regex rxdebug_cmd("[ \t]*(debug|givenfile)([ \t]+.*)?");
-#endif
-	return cmd.matches (rxdebug_cmd);
-    }
-
-    case XDB:
-	return cmd.contains("#file ", 0);
 
     case JDB:
 	return cmd.contains("load ", 0);
@@ -647,17 +630,13 @@ int display_index (const string& gdb_answer, GDBAgent *gdb)
     switch (gdb->type())
     {
     case GDB: 
-    case PYDB:
-    case DBG:
 	prx = &rxgdb_begin_of_display;
 	break;
 
     case BASH:
-    case DBX:
     case JDB:
     case MAKE:
     case PERL:
-    case XDB:
 	prx = &rxdbx_begin_of_display;
 	break;
     case DEBUGGER_INVALID:
@@ -768,19 +747,8 @@ string read_next_display (string& displays, GDBAgent *gdb)
 // Return "NR: NAME = " from DISPLAY
 string get_disp_value_str (const string& display, GDBAgent *gdb)
 {
+    (void)gdb;
     string d(display);
-
-    if (gdb->type() == XDB)
-    {
-	// For some types, XDB issues `NAME = VALUE', for others, `VALUE'.
-	// DDD compensates for this by prepending `NAME = '.
-	// In case we have `NAME = NAME = VALUE', strip first `NAME = '.
-#if RUNTIME_REGEX
-	static regex rxeqeq("[^{};,\n= ]+ = [^{}();,\n= ]+ = .*");
-#endif
-	if (d.matches(rxeqeq))
-	    d = d.after(" = ");
-    }
 
     int nl_index = d.index('\n');
     int eq_index = d.index(" = ");
@@ -808,21 +776,14 @@ static int display_info_index (const string& gdb_answer, GDBAgent *gdb)
 
     switch (gdb->type())
     {
-    case DBG:
     case GDB: 
-    case PYDB:
 	prx = &rxgdb_begin_of_display_info;
-	break;
-
-    case DBX:
-	prx = &rxdbx_begin_of_display_info;
 	break;
 
     case BASH:
     case JDB:
     case MAKE:
     case PERL:
-    case XDB:
     case DEBUGGER_INVALID:
 	return -1;		// No displays in these debuggers
     }
@@ -857,8 +818,6 @@ string read_next_disp_info (string& gdb_answer, GDBAgent *gdb)
     switch (gdb->type())
     {
     case GDB:
-    case PYDB:
-    case DBG:
     {
 	int startpos = gdb_answer.index (": ");
 	int i = startpos + 2;
@@ -888,24 +847,6 @@ string read_next_disp_info (string& gdb_answer, GDBAgent *gdb)
 	}
     }
 
-    case DBX:
-    {
-	string next_disp_info;
-	int i = gdb_answer.index('\n');
-	if (i > 0)
-	{
-	    next_disp_info = gdb_answer.before(i);
-	    gdb_answer = gdb_answer.after(i);
-	}
-	else
-	{
-	    next_disp_info = gdb_answer;
-	    gdb_answer = "";
-	}
-	return next_disp_info;
-    }
-
-    case XDB:
     case JDB:
     case PERL:
     case BASH:
@@ -923,14 +864,8 @@ string get_info_disp_str (const string& display_info, GDBAgent *gdb)
     switch (gdb->type())
     {
     case GDB:
-    case PYDB:
-    case DBG:
 	return display_info.after (":   ");
 
-    case DBX:
-	return display_info.after (") ");
-
-    case XDB:
     case JDB:
     case PERL:
     case BASH:
@@ -948,18 +883,12 @@ bool disp_is_disabled (const string& info_disp_str, GDBAgent *gdb)
     switch (gdb->type())
     {
     case GDB:
-    case PYDB:
 	return info_disp_str.length() > 0 && info_disp_str[0] == 'n';
-
-    case DBG:
-    case DBX:
-	return false;		// no display disabling in dbx
 
     case BASH:
     case JDB:
     case MAKE:
     case PERL:
-    case XDB:
     case DEBUGGER_INVALID:
 	return false;		// FIXME
     }
@@ -979,8 +908,6 @@ string  read_disp_nr_str (string& display, GDBAgent *gdb)
     switch (gdb->type())
     {
     case GDB:
-    case PYDB:
-    case DBG:
     {
 #if RUNTIME_REGEX
 	static regex rxgdb_disp_nr("[1-9][0-9]*");
@@ -990,10 +917,7 @@ string  read_disp_nr_str (string& display, GDBAgent *gdb)
 	display = display.after (": ");
 	return disp_nr;
     }
-    case DBX:
-	return read_disp_name(display, gdb);
 
-    case XDB:
     case JDB:
     case PERL:
     case BASH:

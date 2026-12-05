@@ -4720,11 +4720,7 @@ void DataDisp::delete_displaySQ(std::vector<int>& display_nrs, bool verbose,
 	for (int i = 0; i < int(display_nrs.size()); i++)
 	{
 	    if (display_nrs[i] > 0)
-	    {
-		if (deleted_data_displays++ > 0 && gdb->wants_display_comma())
-		    cmd += ",";
 		cmd += " " + itostring(display_nrs[i]);
-	    }
 	}
     }
 
@@ -4736,10 +4732,7 @@ void DataDisp::delete_displaySQ(std::vector<int>& display_nrs, bool verbose,
 	info.display_nrs = display_nrs;
 
 	Command c(cmd, delete_displayOQC, (void *)&info);
-	if (gdb->has_redisplaying_undisplay())
-	    c.verbose = false;
-	else
-	    c.verbose = verbose;
+        c.verbose = verbose;
 	gdb_command(c);
     }
     else
@@ -4766,22 +4759,6 @@ void DataDisp::delete_displayOQC (const string& answer, void *data)
 	    // Deletion was canceled
 	    info->display_nrs.clear();
 	}
-    }
-
-    if (gdb->has_redisplaying_undisplay())
-    {
-	string ans = answer;
-
-	// Upon `undisplay', Sun DBX redisplays remaining displays
-	// with values.  Process them.
-	if (!answer.empty() && !answer.contains("no such expression"))
-	{
-	    bool disabling_occurred;
-	    process_displays(ans, disabling_occurred);
-	}
-
-	// Show remaining output
-	post_gdb_message(ans);
     }
 
     deletion_done(info->display_nrs, info->prompt);

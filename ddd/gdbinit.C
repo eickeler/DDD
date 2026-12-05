@@ -75,15 +75,6 @@ GDBAgent *new_gdb(DebuggerType type,
 	    gdb_call += " --debugger";
 	    break;
 
-	case DBG:
-	    // Nothing special?
-	    break;
-
-	case DBX:
-	    // Nothing special.  (Anyway, every DBX has its own sets of
-	    // options, so there is not much we could do here.)
-	    break;
-
 	case GDB:
 	    // Do not issue introductiory messages; output full file names.
 	    gdb_call += " -q -fullname";
@@ -104,15 +95,6 @@ GDBAgent *new_gdb(DebuggerType type,
 	case PERL:
 	    // Be sure to invoke the debugger.
 	    gdb_call += " -d";
-	    break;
-
-	case PYDB:
-	    // Nothing special.
-	    break;
-
-	case XDB:
-	    // Enable line mode.
-	    gdb_call += " -L";
 	    break;
 	}
     }
@@ -276,9 +258,7 @@ DebuggerInfo::DebuggerInfo(int argc, const char * const argv[])
     get_debugger_type(app_data.debugger, fallback);
 
     static bool have_bash   = (fallback == BASH || have_cmd("bash"));
-    static bool have_dbg    = (fallback == DBG  || have_cmd("dbg"));
     static bool have_perl   = (fallback == PERL || have_cmd("perl"));
-    static bool have_python = (fallback == PYDB || have_cmd("python"));
 
     // 1. Check for Perl and Python scripts as given.
 
@@ -301,18 +281,6 @@ DebuggerInfo::DebuggerInfo(int argc, const char * const argv[])
 	    type = BASH;
 	    return;
 	}
-
-	if (have_python && is_python_file(arg))
-	{
-	    type = PYDB;
-	    return;
-	}
-	
-	if (have_dbg && is_php_file(arg))
-	{
-	    type = DBG;
-	    return;
-	}
     }
     // 2. Check for Makefile as given
 
@@ -329,9 +297,6 @@ DebuggerInfo::DebuggerInfo(int argc, const char * const argv[])
     // 3. Check for executable binary as given.
 
     static bool have_gdb = (fallback == GDB || have_cmd("gdb"));
-    static bool have_dbx = 
-	(fallback == DBX || have_cmd("dbx") || have_cmd("ladebug"));
-    static bool have_xdb = (fallback == XDB || have_cmd("xdb"));
 
     for (i = 1; i < argc; i++)
     {
@@ -342,7 +307,7 @@ DebuggerInfo::DebuggerInfo(int argc, const char * const argv[])
 
 	if (is_debuggee_file(arg))
 	{
-	    if (fallback == GDB || fallback == DBX || fallback == XDB)
+	    if (fallback == GDB)
 	    {
 		type = fallback;
 		return;
@@ -351,18 +316,6 @@ DebuggerInfo::DebuggerInfo(int argc, const char * const argv[])
 	    if (have_gdb)
 	    {
 		type = GDB;
-		return;
-	    }
-
-	    if (have_dbx)
-	    {
-		type = DBX;
-		return;
-	    }
-
-	    if (have_xdb)
-	    {
-		type = XDB;
 		return;
 	    }
 	}
@@ -431,7 +384,7 @@ DebuggerInfo::DebuggerInfo(int argc, const char * const argv[])
 
 	    if (is_debuggee_file(dir + arg))
 	    {
-		if (fallback == GDB || fallback == DBX || fallback == XDB)
+		if (fallback == GDB)
 		{
 		    type = fallback;
 		    return;
@@ -440,18 +393,6 @@ DebuggerInfo::DebuggerInfo(int argc, const char * const argv[])
 		if (have_gdb)
 		{
 		    type = GDB;
-		    return;
-		}
-
-		if (have_dbx)
-		{
-		    type = DBX;
-		    return;
-		}
-
-		if (have_xdb)
-		{
-		    type = XDB;
 		    return;
 		}
 	    }
@@ -531,17 +472,12 @@ static struct table {
 } debuggers[] =
 {
     { BASH, "bash" },
-    { DBG,  "dbg" },
-    { DBX,  "dbx"  },
-    { DBX,  "ladebug" },
     { GDB,  "gdb-multiarch" }, // prefer gdb-multiarch if present
     { GDB,  "gdb"  },
     { GDB,  "wdb"  },
     { JDB,  "jdb"  },
     { MAKE, "make" },
     { PERL, "perl" },
-    { PYDB, "pydb" },
-    { XDB,  "xdb"  }
 };
 
 // Determine debugger type from DEBUGGER_NAME
@@ -561,12 +497,6 @@ bool get_debugger_type(const string& debugger_name, DebuggerType& type)
 
 const char *default_debugger(const string& debugger_name, DebuggerType type)
 {
-    if (type == DBX && debugger_name == "ladebug")
-    {
-	// This happens when using the `--ladebug' option.
-	return "ladebug";
-    }
-
     if (type == GDB && debugger_name == "wdb")
     {
 	// This happens when using the `--wdb' option.

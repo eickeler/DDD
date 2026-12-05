@@ -513,10 +513,6 @@ static void searchLocalExecFiles(Widget fs,
 	searchLocal(fs, cbs, is_bash_file);
 	break;
 
-    case DBG:
-	searchLocal(fs, cbs, is_php_file);
-	break;
-    
     case GDB:
 	searchLocal(fs, cbs, is_debuggee_file);
 	break;
@@ -527,10 +523,6 @@ static void searchLocalExecFiles(Widget fs,
 
     case PERL:
 	searchLocal(fs, cbs, is_perl_file);
-	break;
-
-    case PYDB:
-	searchLocal(fs, cbs, is_python_file);
 	break;
 
     default:
@@ -549,10 +541,6 @@ static void searchLocalSourceFiles(Widget fs,
 {
     switch (gdb->type())
     {
-    case PYDB:
-	searchLocal(fs, cbs, is_python_file);
-	break;
-
     case PERL:
 	searchLocal(fs, cbs, is_perl_file);
 	break;
@@ -659,21 +647,10 @@ static void openCoreDone(Widget w, XtPointer client_data, XtPointer call_data)
 	    gdb_command("core-file " + gdb->quote_file(corefile));
 	    break;
 
-	case DBX:
-	    if (info.file != NO_GDB_ANSWER && !info.file.empty())
-		gdb_command(gdb->debug_command(info.file) + " " + 
-			    gdb->quote_file(info.core));
-	    else
-		post_error("No program.", "no_program", w);
-	    break;
-
 	case BASH:
-	case DBG:
 	case JDB:
 	case MAKE:
 	case PERL:
-	case PYDB:
-	case XDB:
         case DEBUGGER_INVALID:
 	    break;		// FIXME
 	}
@@ -690,10 +667,6 @@ static void openSourceDone(Widget w, XtPointer client_data,
 
     XtUnmanageChild(w);
     set_status("");
-
-    // For PYDB, issue a 'file filename' command
-    if (gdb->type() == PYDB)
-	gdb_command(gdb->debug_command(filename));
 
     if (filename != NO_GDB_ANSWER)
 	source_view->read_file(filename);
@@ -737,8 +710,6 @@ ProgramInfo::ProgramInfo()
     switch(gdb->type())
     {
     case GDB:
-    case PYDB:
-    case DBG:
     {
     	string ans;
 
@@ -846,63 +817,6 @@ ProgramInfo::ProgramInfo()
 	}
 	break;
     }
-
-    case DBX:
-    {
-	if (gdb->is_ladebug())
-	{
-	    string ans = gdb_question("show process");
-	    // typical answers:
-	    // 1:no process 
-	    // There are no processes being debugged.
-	    // 2: process has been paused.
-	    // Current Process: localhost:26177 (a.out) paused.
-	    // 3: process terminated
-	    // Current Process: localhost:13614 (ddd) terminated.
-	    // TODO: treat the terminated case 
-     
-	    if (ans != NO_GDB_ANSWER && 
-		!ans.contains("no processes being debugged"))
-	    {
-		if (ans.contains("Current Process: "))
-		{
-		    ans = ans.after(": ");
-		    {
-			string p = ans.after(":");
-			p = p.before(" ");
-			pid = atoi(p.chars());
-		    }
-		    ans = ans.after(" (");
-		    file = ans.before(")");
-
-		    ans = ans.after(") ");
-		    running = ans.contains("paused");
-		    // ladebug always creates a process.
-		    // It may be "loaded" or attached.
-		    attached = true;
-		}
-	    }	    
-	}
-
-	// AD TODO: shouldn't it be an "else" ?
-
-	string ans = gdb_question(gdb->debug_command());
-	if (ans != NO_GDB_ANSWER)
-	{
-	    if (ans.contains("Current givenfile is ", 0))
-		ans = ans.after("Current givenfile is ");
-	    else if (ans.contains("Debugging: ", 0))
-		ans = ans.after(": ");
-
-	    strip_space(ans);
-	    if (!ans.contains(' ')) // Sanity check
-		file = ans;
-	}
-	break;
-    }
-
-    case XDB:
-	break;			// FIXME
 
     case PERL:
 	// Use the program we were invoked with
@@ -1767,11 +1681,6 @@ void gdbOpenRecentCB(Widget, XtPointer client_data, XtPointer)
     {
 	string file = recent_files[index];
 	open_file(file);
-	// This is a kludge as I don't [yet] understand how to force the
-	// reading of the source file automatically, as is done when an
-	// compiled executable is opened.
-	if (gdb->type() == PYDB)
-	    source_view->read_file(file);
     }
 }
 
@@ -1780,7 +1689,7 @@ void gdbReloadExecCB(Widget, XtPointer, XtPointer)
     if (!gdb)
         return;
 
-    if (!gdb->has_exec_files() && gdb->type() != PERL && gdb->type() != DBG)
+    if (!gdb->has_exec_files() && gdb->type() != PERL)
     {
         set_status("Reload executable: not supported by this debugger.");
         return;
@@ -1841,7 +1750,7 @@ void gdbOpenSourceCB(Widget w, XtPointer, XtPointer)
 
     open_source_msg();
 
-    if ((gdb->type() != JDB) && (gdb->type() != PYDB))
+    if (gdb->type() != JDB)
     {
 	warn_if_no_program(dialog);
     }

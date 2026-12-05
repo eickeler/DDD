@@ -54,9 +54,6 @@ extern void update_settings();
 extern string get_settings(DebuggerType type, 
 			   unsigned long flags = SAVE_DEFAULT);
 
-// Get help on `DBXENV BASE'
-extern string get_dbx_help(const string& dbxenv, const string& base);
-
 // Mark settings as `saved'
 extern void save_settings_state();
 

@@ -100,16 +100,11 @@ void show_invocation(const string& gdb_command, std::ostream& os)
     // Set up DDD options
     static const char *options_string[] = {
 	"  --bash             Invoke Bash as inferior debugger.",
-	"  --dbg              Invoke DBG as inferior debugger.",
-	"  --dbx              Invoke DBX as inferior debugger.",
 	"  --gdb              Invoke GDB as inferior debugger.",
-	"  --ladebug          Invoke Ladebug as inferior debugger.",
 	"  --jdb              Invoke JDB as inferior debugger.",
 	"  --make             Invoke remake (GNU Make) inferior debugger.",
 	"  --perl             Invoke Perl as inferior debugger.",
-	"  --pydb             Invoke PYDB as inferior debugger.",
 	"  --wdb              Invoke WDB as inferior debugger.",
-	"  --xdb              Invoke XDB as inferior debugger.",
 	"  --debugger CMD     Invoke inferior debugger as CMD.",
 	"  --host USER@HOST   Run inferior debugger on HOST.",
 	"  --rhost USER@HOST  Like --host, but use a rlogin connection.",
@@ -139,22 +134,6 @@ void show_invocation(const string& gdb_command, std::ostream& os)
 	base  = "the BASH debugger.";
 	options.push_back("  [bash options]     Pass option to Bash.");
 	args = "program-file [args]";
-    }
-    break;
-
-    case DBG:
-    {
-	title = "DBG";
-	base  = "DBG, the PHP debugger.";
-	options.push_back("  [PHP options]      Pass option to DBG.");
-    }
-    break;
-
-    case DBX:
-    {
-	title = "DBX";
-	base  = "DBX, the UNIX debugger.";
-	options.push_back("  [DBX options]      Pass option to DBX.");
     }
     break;
 
@@ -219,15 +198,6 @@ void show_invocation(const string& gdb_command, std::ostream& os)
     }
     break;
 
-    case PYDB:
-    {
-	title = "PYDB";
-	base  = "PYDB, the Extended Python debugger.";
-	options.push_back("  [PYDB options]     Pass option to PYDB.");
-	args = "program-file";
-    }
-    break;
-
     case PERL:
     {
 	title = "Perl";
@@ -237,13 +207,6 @@ void show_invocation(const string& gdb_command, std::ostream& os)
     }
     break;
 
-    case XDB:
-    {
-	title = "XDB";
-	base  = "XDB, the HP-UX debugger.";
-	options.push_back("  [XDB options]      Pass option to XDB.");
-    }
-    break;
     case DEBUGGER_INVALID:
         break;
     }

@@ -199,10 +199,6 @@ static void gdb_set_command(const string& set_command, string value)
 
 	gdb_command(set_command + "=" + value); // Perl
     }
-    else if (set_command.contains("set $", 0) && !set_command.contains(" = "))
-    {
-	gdb_command(set_command + " = " + value); // DBX
-    }
     else if (!value.empty())
     {
 	gdb_command(set_command + " " + value); // GDB
@@ -693,56 +689,13 @@ void process_show(const string& command, string value, bool init)
     if (settings_form == 0)
 	return;
 
-    if (gdb->type() == DBX && value.freq('\n') > 1)
-    {
-	// In DBX, we always get all values at once.  Find the
-	// appropriate line.
-	string base = command.after(rxwhite);
-	if (base.contains(rxwhite))
-	    base = base.before(rxwhite);
-
-	int column = 0;
-	int start_value = -1;
-	for (int i = 0; i < int(value.length()); i++)
-	{
-	    if (column == 0
-		&& value.contains(base, i) 
-		&& value.contains(rxwhite, i + base.length()))
-	    {
-		start_value = i;
-		break;
-	    }
-
-	    if (value[i] == '\n')
-		column = 0;
-	    else
-		column++;
-	}
-
-	if (start_value < 0)
-	{
-#if 0
-	    std::cerr << "Warning: cannot set " << quote(base)
-		 << " to " << quote(value) << "\n";
-#endif
-	    return;
-	}
-
-	value = value.from(start_value);
-	value = value.after(base);
-	if (value.contains('\n'))
-	    value = value.before('\n');
-	strip_space(value);
-    }
-
     if (value.contains('\n'))
 	value = value.before('\n');
 
     if (!init)
 	set_status(value);
 
-    if ( gdb->type() == BASH || gdb->type() == DBG || gdb->type() == GDB
-	 || gdb->type() == MAKE || gdb->type() == PYDB )
+    if ( gdb->type() == BASH || gdb->type() == GDB || gdb->type() == MAKE)
     {
 	if (value.contains(" is "))
 	    value = value.after(" is ", -1);
@@ -1001,7 +954,6 @@ static EntryType entry_type(DebuggerType type,
 
     case BASH:
     case MAKE:
-    case PYDB:
       {
 	string field = value.after(" is ");
 	field = field.before(".\n", -1);
@@ -1017,36 +969,7 @@ static EntryType entry_type(DebuggerType type,
 	    return NumToggleButtonEntry;
 	break;
        }
-    case DBX:
-	if ((value == "0" || value == "1") &&
-	    !doc.contains("number") && !doc.contains(" > 1"))
-	{
-	    if (doc.contains(" 1") && !doc.contains(" 2"))
-		return NumToggleButtonEntry;
-	    if (doc.contains(rxnonzero1) || doc.contains(rxnonzero2))
-		return NumToggleButtonEntry;
-	}
-	if (value.contains("on", 0) || value.contains("off", 0))
-	    return OnOffToggleButtonEntry;
-	if (value.contains("true", 0) || value.contains("false", 0))
-	    return TrueFalseToggleButtonEntry;
-	if (value.contains("sensitive", 0) 
-	    || value.contains("insensitive", 0))
-	    return SensitiveToggleButtonEntry;
-	if (has_nr(value))
-	    return TextFieldEntry;
-	if (base.contains("version")
-	    || base.contains("run_io")
-	    || base.contains("follow_fork_mode"))
-	    return OtherOptionMenuEntry;
-	break;
 
-    case DBG:
-	if (base.contains("mode", 0))
-	    return OnOffToggleButtonEntry;
-    	break;
-
-    case XDB:
     case JDB:
     case PERL:
     case DEBUGGER_INVALID:
@@ -1082,99 +1005,17 @@ static void strip_leading(string& doc, const char *key)
     strip_leading_space(doc);
 }
 
-static void strip_from(string& doc, const char *key)
-{
-    if (doc.contains(key))
-	doc = doc.before(key);
-    strip_leading_space(doc);
-}
-
 static void munch_doc(string& doc)
 {
     strip_leading_space(doc);
 
-    // Sun DBX 3.0
-    strip_leading(doc, "#");
-    strip_leading(doc, "If on,");
-    strip_leading(doc, "If true,");
-    strip_leading(doc, "When on,");
-    strip_leading(doc, "When `on',");
-    strip_leading(doc, "Set ");
-    strip_leading(doc, "Sets ");
-    strip_leading(doc, "Governs ");
-    strip_leading(doc, "Limit ");
-    strip_leading(doc, "Enable/disable ");
-    strip_leading(doc, "Allow/disallow ");
-    strip_leading(doc, "whether the ");
-    strip_leading(doc, "debugger will ");
-    strip_leading(doc, "Automatically ");
-    strip_leading(doc, "Name of ");
-
-    // SGI DBX
-    strip_leading(doc, "-");
-
     if (doc.contains("0 =>"))
 	doc = "Don't" + doc.after("0 =>");
-
-    // DEC and SGI DBX
-    strip_leading(doc, "$");
-    strip_leading(doc, "if");
-    strip_leading(doc, "If");
-    strip_leading(doc, "when");
-    strip_leading(doc, "When");
-    strip_leading(doc, "this ");
-    strip_leading(doc, "is ");
-    strip_leading(doc, "==");
-    strip_leading(doc, "!=");
-    strip_leading(doc, "0");
-    strip_leading(doc, "1");
-    strip_leading(doc, "set");
-    strip_leading(doc, "zero");
-    strip_leading(doc, "non-zero");
-    strip_leading(doc, "non-0");
-    strip_leading(doc, "(default)");
-    strip_leading(doc, "(the default)");
-    strip_leading(doc, ",");
-    strip_leading(doc, "=>");
-    strip_leading(doc, "implies ");
-    strip_leading(doc, "then ");
-    strip_leading(doc, "contains ");
-    strip_leading(doc, "the ");
-    strip_leading(doc, "name of ");
-    strip_leading(doc, "specify ");
-    strip_leading(doc, "which ");
-    strip_leading(doc, "after ");
-    strip_leading(doc, "String with ");
 
     // GDB
     strip_leading(doc, "whether to ");
     strip_leading(doc, "the ");
 
-    // More DEC DBX
-    strip_from(doc, "we're looking at");
-    strip_from(doc, "we're debugging");
-    strip_from(doc, "Default:");
-    strip_from(doc, ", default");
-    strip_from(doc, " to $DBX");
-    strip_from(doc, " entirely");
-    strip_from(doc, " rather than");
-    strip_from(doc, ", else");
-    strip_from(doc, " next to");
-    strip_from(doc, " used to");
-    strip_from(doc, " that was");
-    strip_from(doc, " accessing");
-
-    // More SGI DBX
-    strip_from(doc, " if none");
-    strip_from(doc, " (init");
-    strip_from(doc, " (default");
-    strip_from(doc, " ($");
-    strip_from(doc, " ( $");
-    strip_from(doc, " (with");
-    strip_from(doc, " However ");
-    strip_from(doc, " This ");
-    strip_from(doc, " Defaults ");
-    strip_from(doc, " $");
 
     doc.gsub(" " + downcase(gdb->title()), " " + gdb->title());
     if (doc.contains(downcase(gdb->title()), 0))
@@ -1188,216 +1029,6 @@ static void munch_doc(string& doc)
 
     if (doc.length() > 60)
 	doc = doc.before(57) + "...";
-}
-
-
-// Get DBX documentation
-static string _get_dbx_help(const string& dbxenv, const string& base)
-{
-    string dbx_help;
-    if (dbxenv == "dbxenv")
-	dbx_help = cached_gdb_question("help dbxenv", -1);
-    if (dbx_help.freq('\n') <= 2)
-	dbx_help = cached_gdb_question("help $variable", -1);
-    if (dbx_help.freq('\n') <= 2)
-	dbx_help = cached_gdb_question("help variable", -1);
-    if (dbx_help.freq('\n') <= 2)
-	dbx_help = cached_gdb_question("help $variables", -1);
-
-    // Find documentation in DBX_HELP
-    int column = 0;
-    int start_help = -1;
-    int i;
-    for (i = 0; i < int(dbx_help.length()); i++)
-    {
-	if (column == 0 
-	    && (dbx_help.contains(base, i) 
-		|| dbx_help.contains(dbxenv + " " + base, i)))
-	{
-	    start_help = i;
-	    break;
-	}
-
-	if (dbx_help[i] == '\n')
-	    column = 0;
-	else
-	    column++;
-    }
-
-    if (start_help < 0)
-    {
-	dbx_help = base;
-	dbx_help.gsub('_', ' ');
-	return dbx_help;		// Simple default
-    }
-
-    int end_help = -1;
-    for (i++, column++; i < int(dbx_help.length()); i++)
-    {
-	if (column == 0 && !isspace(dbx_help[i]))
-	{
-	    end_help = i;
-	    break;
-	}
-
-	if (dbx_help[i] == '\n')
-	    column = 0;
-	else
-	    column++;
-    }
-
-    if (end_help >= 0)
-	dbx_help = dbx_help.at(start_help, end_help - start_help);
-    else
-	dbx_help = dbx_help.from(start_help);
-
-    return dbx_help;
-}
-
-static void compress_spaces(string& s, int width)
-{
-    char *buffer = new char[s.length() + 1];
-    char *t = buffer;
-
-    int column = 0;
-    for (int i = 0; i < int(s.length()); i++)
-    {
-	if (isspace(s[i]))
-	{
-	    while (i < int(s.length()) && isspace(s[i]))
-		i++;
-
-	    if (width > 0 && column >= width)
-	    {
-		*t++ = '\n';
-		column = 0;
-	    }
-	    else
-	    {
-		*t++ = ' ';
-		column++;
-	    }
-	}
-
-	if (i < int(s.length()))
-	{
-	    *t++ = s[i];
-	    column++;
-	}
-    }
-    *t++ = '\0';
-
-    s = buffer;
-    delete[] buffer;
-}
-
-// Same, but for usage in help messages
-static string get_dbx_help(const string& dbxenv, const string& base, int width)
-{
-    string dbx_help = _get_dbx_help(dbxenv, base);
-    dbx_help = dbx_help.after(base);
-    strip_leading_space(dbx_help);
-
-    if (dbx_help.contains("  - "))
-    {
-	dbx_help = dbx_help.after("  - ");
-	strip_leading_space(dbx_help);
-    }
-    else if (dbx_help.contains(" # "))
-    {
-	dbx_help = dbx_help.after(" # ");
-	strip_leading_space(dbx_help);
-    }
-
-    // Remove remaining `# ' prefixes (Solaris DBX)
-    dbx_help.gsub("  # ", "");
-    dbx_help.gsub(" # ", " number ");
-
-    // Reduce spaces (Solaris DBX & DEC DBX)
-    compress_spaces(dbx_help, width);
-
-    return dbx_help;
-}
-
-string get_dbx_help(const string& dbxenv, const string& base)
-{
-    return get_dbx_help(dbxenv, base, 60);
-}
-
-struct DBXTranslation {
-    const _XtString base;
-    const _XtString doc;
-};
-
-static DBXTranslation const dbx_translations[] = 
-{
-    {"$addrfmt64", "C format for address printing (64bit)"},
-    {"$assignverify", "Verify assignments"},
-    {"$byteaccess", "Access memory items less than 4 bytes"},
-    {"$ctypenames", "Support C type names"},
-    {"$dispix", "Display pixie instructions"},
-    {"$fp_precise", "Floating point precise mode"},
-    {"$framereg", "Registers are with respect to the current frame"},
-    {"$groupforktoo", "Group fork too"},
-    {"$hexdoubles", "Display float values as float and hex"},
-    {"$newevent", "Last new event number"},
-    {"$newpgrpevent", "Last new pgrp event number"},
-    {"$newrecord", "Last record number"},
-    {"$nonstop", "Stop the debugged process"},
-    {"$pager", "Pager"},
-    {"$pendingtraps", "Pending traps"},
-    {"$piaddtohist", "Add playback commands to history"},
-    {"$print_exception_frame", "Print exception frames"},
-    {"$shellparameters", "Shell parameters"},
-    {"$showbreakaddrs", "Show the address of placed breakpoints"},
-    {"$showfilename", "Show file name when stopping"},
-    {"$sourcepathrule", "Rule for accessing source paths"},
-    {"$stacktracelimit", "Stack trace limit"},
-    {"$stdc", "Support Standard C"},
-    {"$stepintoall", "Step into all procedures"},
-    {"$stopformat", "Stop format"},
-    {"$whereisdsolimit", "Whereis limit"},
-    {"disassembler_version", "Disassembler version"},
-    {"follow_fork_inherit", "When following child, inherit events"},
-    {"follow_fork_mode", "When process forks"},
-    {"output_list_size", "Lines to print in the `list' command"},
-    {"rtc_biu_at_exit", "Produce memory report at exit"},
-    {"run_autostart", "Let `step' and `next' implicitly start the program"},
-    {"run_io", "Redirect I/O to"},
-    {"suppress_startup_message", "Suppress startup message below release"}
-};
-
-static string get_dbx_doc(const string& dbxenv, const string& base)
-{
-    // Some specials
-    for (int i = 0; i < int(XtNumber(dbx_translations)); i++)
-    {
-	if (base == dbx_translations[i].base)
-	    return dbx_translations[i].doc;
-    }
-    
-    // Generic help
-    string dbx_doc = get_dbx_help(dbxenv, base, -1);
-    strip_leading_space(dbx_doc);
-
-    dbx_doc.gsub("etc. ", "etc ");
-    if (dbx_doc.contains(". "))
-	dbx_doc = dbx_doc.before(". ");
-    if (dbx_doc.contains("; "))
-	dbx_doc = dbx_doc.before("; ");
-    dbx_doc.gsub("etc ", "etc. ");
-
-#if 0
-    if (dbx_doc.empty())
-    {
-	dbx_doc = base;
-	dbx_doc.gsub('_', ' ');
-    }
-#endif
-
-    munch_doc(dbx_doc);
-
-    return dbx_doc;
 }
 
 static Dimension preferred_width(Widget w)
@@ -1488,10 +1119,8 @@ string show_command(const string& cmd, DebuggerType type)
     switch (type)
     {
     case BASH:
-    case DBG:
     case GDB:
     case MAKE:
-    case PYDB:
 	show = "show ";
 	if (cmd.contains("set ", 0))
 	    show += cmd.after("set ");
@@ -1510,10 +1139,6 @@ string show_command(const string& cmd, DebuggerType type)
 	}
 	break;
 
-    case DBX:
-	show = cmd.before(rxwhite);
-	break;
-
     case PERL:
 	if (cmd.contains('='))
 	    show = cmd.before('=') + "?";
@@ -1522,7 +1147,6 @@ string show_command(const string& cmd, DebuggerType type)
 	break;
 
     case JDB:
-    case XDB:
     case DEBUGGER_INVALID:
 	break;
     }
@@ -1580,10 +1204,8 @@ static void add_button(Widget form, int& row, Dimension& max_width,
 	switch (type)
 	{
 	case BASH:
-	case DBG:
 	case GDB:
 	case MAKE:
-	case PYDB:
 	{
 	    if (!line.contains(" -- ") && 
 		(entry_filter != SignalEntry || (!line.contains("SIG", 0) &&
@@ -1721,54 +1343,6 @@ static void add_button(Widget form, int& row, Dimension& max_width,
 	    break;
 	}
 
-	case DBX:
-	{
-	    if (!line.contains("$", 0) 
-		&& !(line.contains(rxidentifier, 0) && islower(line[0])))
-		return;			// No help line
-
-	    base = line.before(rxwhite);
-	    if (base.empty())
-		return;
-	    if (base == "run_savetty")
-		return; // Makes no sense under a GUI
-
-	    value = line.after(rxwhite);
-	    if (value.contains('=', 0))
-	    {
-		// Ladebug `set' output is `$VAR = VALUE'
-		value = value.after('=');
-		value = value.after(rxwhite);
-	    }
-
-
-	    string dbxenv;
-	    if (base[0] == '$')
-		dbxenv = "set";
-	    else
-		dbxenv = "dbxenv";
-
-	    e_type = entry_type(type, base, 
-				get_dbx_help(dbxenv, base), value);
-	    if (e_type != entry_filter)
-		return;
-
-	    set_command = dbxenv + " " + base;
-	    show_command = set_command + " " + value;
-	    doc = get_dbx_doc(dbxenv, base);
-
-#if RUNTIME_REGEX
-	    static regex rxdont("Do ?n['o]t");
-#endif
-	    if (doc.contains(rxdont, 0) && e_type == NumToggleButtonEntry)
-	    {
-		doc = doc.after(rxdont);
-		munch_doc(doc);
-		e_type = NoNumToggleButtonEntry;
-	    }
-	    break;
-	}
-
 	case JDB:
 	{
 	    // All we have is the `use' command.
@@ -1779,9 +1353,6 @@ static void add_button(Widget form, int& row, Dimension& max_width,
 	    value = source_view->class_path();
 	    break;
 	}
-
-	case XDB:
-	    return;			// FIXME
 
 	case PERL:
 	{
@@ -2087,26 +1658,10 @@ static void add_button(Widget form, int& row, Dimension& max_width,
 	    }
 	    break;
 
-	case DBX:
-	    options = _get_dbx_help("dbxenv", base);
-	    options = options.after('<');
-	    options = options.before('>');
-
-	    if (options.empty())
-	    {
-		if (base == "follow_fork_mode")
-		    options = "parent|child|both|ask";
-	    }
-	    separator = '|';
-	    break;
-
 	case BASH:
-	case DBG:
 	case JDB:
 	case MAKE:
 	case PERL:
-	case PYDB:
-	case XDB:
         case DEBUGGER_INVALID:
 	    return;		// FIXME
 	}
@@ -2373,44 +1928,11 @@ static void add_settings(Widget form, int& row, Dimension& max_width,
     case GDB:
     case BASH:
     case MAKE:
-    case PYDB:
-    case DBG:
 	if (entry_filter == SignalEntry)
 	    commands = cached_gdb_question("info handle");
 	else
 	    commands = cached_gdb_question("help " + gdb_class);
 	break;
-
-    case XDB:
-	commands = cached_gdb_question("I");
-	break;
-
-    case DBX:
-    {
-	// Some DBXes know `dbxenv'; others know `set'.  We cannot use
-	// is_valid() or likewise here, since the output may contain
-	// `error' strings that would cause is_valid() to fail.  Just
-	// try both and use the longer reply (may take time).
-
-	// Exception: on Sun DBX, `set' causes a dump of all
-	// environment variables.  Don't use this.
-	string dbxenv = cached_gdb_question("dbxenv", -1);
-	string set    = cached_gdb_question("set", -1);
-	if (dbxenv.length() > set.length() ||
-	    set.contains(DDD_NAME "=" ddd_NAME))
-	{
-	    commands = dbxenv;
-	}
-	else
-	{
-	    // Ladebug may echo `set'
-	    if (set.contains("set ", 0))
-		set = set.after("set ");
-	    strip_leading_space(set);
-	    commands = set;
-	}
-	break;
-    }
 
     case JDB:
     {
@@ -3234,16 +2756,7 @@ static void get_setting(std::ostream& os, DebuggerType type,
 
     switch (type)
     {
-    case DBX:
     case GDB:
-	if (base == "dbxenv disassembler_version" ||
-	    base == "dbxenv rtc_error_log_file_name" ||
-	    base == "dbxenv output_log_file_name")
-	{
-	    // Do nothing (DBX) - dependent on the current machine etc.
-	    break;
-	}
-
 	if (base == "set remotelogfile" && value.empty())
 	{
 	    // This is the default setting - do nothing (GDB)
@@ -3315,13 +2828,6 @@ static void get_setting(std::ostream& os, DebuggerType type,
 	    break;
 	}
 
-	if (base.contains("dbxenv ", 0))
-	{
-	    // Add setting (DBX).
-	    os << base << " " << value << '\n';
-	    break;
-	}
-
 	if (base == "dir")
 	{
 	    if (flags & SAVE_SESSION)
@@ -3384,10 +2890,7 @@ static void get_setting(std::ostream& os, DebuggerType type,
 	break;
 
     case BASH:
-    case DBG:
     case MAKE:
-    case PYDB:
-    case XDB:
 	// Add setting
 	os << base << ' ' << value << '\n';
 	break;

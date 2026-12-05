@@ -26,8 +26,8 @@
 // `http://www.gnu.org/software/ddd/',
 // or send a mail to the DDD developers <ddd@gnu.org>.
 
-#ifndef _DDD_BreakPoint_h
-#define _DDD_BreakPoint_h
+#ifndef DDD_BreakPoint_h
+#define DDD_BreakPoint_h
 
 //-----------------------------------------------------------------------------
 // A `BreakPoint' stores information about an existing debugger breakpoint.
@@ -147,13 +147,9 @@ protected:
 
 public:
     void process_bash(string& info_output);
-    void process_dbx(string& info_output);
-    void process_dbg(string& info_output);
     void process_gdb(string& info_output);
     void process_jdb(string& info_output);
     void process_perl(string& info_output);
-    void process_pydb(string& info_output);
-    void process_xdb(string& info_output);
 
     // Create new breakpoint from INFO_OUTPUT.  ARG denotes the
     // argument of a breakpoint setting command.  If NUMBER is != 0,
@@ -418,5 +414,5 @@ namespace BP
 
 }
 
-#endif // _DDD_BreakPoint_h
+#endif // DDD_BreakPoint_h
 // DON'T ADD ANYTHING BEHIND THIS #endif

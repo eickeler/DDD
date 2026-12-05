@@ -66,16 +66,9 @@ string dbx_lookup(const string& func_name, bool silent)
     string reply;
     switch (gdb->type())
     {
-    case DBG:
-    case DBX:
     case GDB:
     case JDB:
-    case PYDB:
 	reply = gdb_question("list " + func_name, 0, true);
-	break;
-
-    case XDB:
-	reply = gdb_question("v " + func_name, 0, true);
 	break;
 
     case PERL:
@@ -104,7 +97,6 @@ string dbx_lookup(const string& func_name, bool silent)
     switch (gdb->type())
     {
     case GDB:
-    case PYDB:	// XXX
     {
 	file = reply.from('\"');
 	file = file.before('\"');
@@ -113,17 +105,7 @@ string dbx_lookup(const string& func_name, bool silent)
 	break;
     }
 
-    case DBX:
-	line = line_of_listing(reply, silent);
-	if (line > 0)
-	{
-	    file = gdb_question("file");
-	    strip_trailing_space(file);
-	}
-	break;
-
     case BASH:
-    case DBG:
     case JDB:
     case MAKE:
     case PERL:
@@ -132,27 +114,6 @@ string dbx_lookup(const string& func_name, bool silent)
 	file = file.before(':');
 	break;
 
-    case XDB:
-    {
-#if RUNTIME_REGEX
-	static regex rxcolons("[^:]*:[^:]*: *[0-9][0-9]*.*");
-#endif
-	if (reply.matches(rxcolons))
-	{
-	    file = reply.before(':');
-	    reply = reply.after(':'); // Skip file
-	    reply = reply.after(':'); // Skip function
-	    strip_leading_space(reply);
-	    const string line_s = reply.before(':');
-	    line = atoi(line_s.chars());
-	}
-	else
-	{
-	    // post_gdb_message(reply);
-	    return "";
-	}
-	break;
-    }
     case DEBUGGER_INVALID:
         break;
     }
@@ -179,16 +140,6 @@ string dbx_path(const string& source)
 	path = gdb_question("edit " + source);
 	gdb_question(string("setenv EDITOR ") + 
 		     quote(getenv("EDITOR") ? getenv("EDITOR") : "vi"));
-    }
-    else if (gdb->type() == DBX)
-    {
-	// We have DBX, but no `setenv' and no `edit' command.  Check
-	// whether the `file' command with no arguments provides the
-	// full path, as in AIX DBX 3.1.  This shouldn't affect other
-	// DBX variants as `file' will simply return the same thing
-	// already contained in source.
-	gdb_question("file " + source);
-	path = gdb_question("file");
     }
 
     strip_leading_space(path);
@@ -228,27 +179,6 @@ int line_of_listing(string& listing, bool silent)
 	int idx = listing.index("\t=> \t");
 	while (idx > 0 && listing[idx - 1] != '\n')
 	    idx--;
-    }
-
-    if (idx < 0 && gdb->type() == DBX)
-    {
-	// SGI DBX issues `*' in column 2 before the `list'ed line.
-	// Quite useful.
-#if RUNTIME_REGEX
-	static regex rxnlstar("\n.[*]");
-#endif
-	int idx = index(listing, rxnlstar, "\n");
-	if (idx < 0 && listing.contains('*', 1))
-	    idx = 1;
-    }
-
-    if (idx < 0 && gdb->type() == DBX)
-    {
-	// DEC and SGI DBX issue `>' in column 1 before the current
-	// execution line.  Quite useful.
-	int idx = listing.index("\n>");
-	if (idx < 0 && listing.contains('>', 0))
-	    idx = 0;
     }
 
     // Use the first number found.

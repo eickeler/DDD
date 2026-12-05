@@ -425,12 +425,9 @@ String SourceCode::read_from_gdb(const string& file_name, long& length,
     switch (gdb->type())
     {
     case BASH:
-    case DBX:
-    case PYDB:
         command = "list 1," HUGE_LINE_NUMBER;
         break;
 
-    case DBG: // Is this correct? DBG "list" sommand seems not to do anything
     case GDB:
         command = "list " + file_name + ":1," HUGE_LINE_NUMBER;
         break;
@@ -447,9 +444,6 @@ String SourceCode::read_from_gdb(const string& file_name, long& length,
         command = "";
         break;
 
-    case XDB:
-        command = "w " HUGE_LINE_NUMBER;
-        break;
     case DEBUGGER_INVALID:
         break;
     }
@@ -945,12 +939,8 @@ string SourceCode::get_source_name(string filename)
         break;
 
     case BASH:
-    case DBG:
-    case DBX:
     case MAKE:
     case PERL:
-    case PYDB:
-    case XDB:
         if (app_data.use_source_path)
         {
             // These debuggers use full file names.

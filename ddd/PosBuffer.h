@@ -25,8 +25,8 @@
 // `http://www.gnu.org/software/ddd/',
 // or send a mail to the DDD developers <ddd@gnu.org>.
 
-#ifndef _DDD_PosBuffer_h
-#define _DDD_PosBuffer_h
+#ifndef DDD_PosBuffer_h
+#define DDD_PosBuffer_h
 
 //-----------------------------------------------------------------------------
 // A `PosBuffer' filters position infos from GDB output.
@@ -55,14 +55,10 @@ class PosBuffer {
 
 protected:
     void filter_bash(string& answer);
-    void filter_dbg(string& answer);
-    void filter_dbx(string& answer);
     void filter_gdb(string& answer);
     void filter_jdb(string& answer);
     void filter_perl(string& answer);
-    void filter_pydb(string& answer);
     void filter_make(string& answer);
-    void filter_xdb(string& answer);
 
     // Filter all lines from ANSWER beginning with current line.  This
     // is required to suppress the line number output after a
@@ -165,5 +161,5 @@ inline bool is_address_start(char c)
     return c == '0' || c == 'H';
 }
 
-#endif // _DDD_PosBuffer_h
+#endif // DDD_PosBuffer_h
 // DON'T ADD ANYTHING BEHIND THIS #endif

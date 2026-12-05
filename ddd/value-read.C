@@ -74,12 +74,7 @@ static DispValueType _determine_type (string& valuefull)
 
     // DBX on DEC prepends `[N]' before array member N.
     if (value.matches(rxindex))
-    {
-	if (!gdb->has_array_braces())
-	    return Array;	// In Ladebug, arrays don't have braces
-
 	value = value.after(']');
-    }
 
     // References.
     if (value.contains('(', 0))
@@ -103,15 +98,6 @@ static DispValueType _determine_type (string& valuefull)
     // Vtables.
     if (value.matches(rxvtable))
 	return Array;
-
-    // Scalars.
-    if (gdb->has_scalars())
-    {
-	// DBX uses this representation for out-of-range Pascal/Modula-2
-	// enumerations.
-	if (value.contains("(scalar = ", 0))
-	    return Simple;
-    }
 
     // AIX DBX prepends `BASECLASS:' before base class structs.
     if (value.contains(rxdbx_baseclass, 0))
@@ -690,12 +676,6 @@ bool read_array_begin(string& value, string& addr)
 	value = value.from('{');
     }
 
-    if (!gdb->has_array_braces() && value.matches(rxindex))
-    {
-	value = value.after('=');
-	return true;
-    }
-
     if (value.contains('{', 0))
 	value = value.after(0);
     else if (value.contains('(', 0))
@@ -728,10 +708,7 @@ bool read_array_next(string& value)
     // DBX on DEC prepends `[N]' before array member N
     if (value.matches(rxindex))
     {
-	if (!gdb->has_array_braces())
-	    value = value.after('=');
-	else
-	    value = value.after(']');
+        value = value.after(']');
 	read_leading_junk(value);
     }
 
@@ -739,20 +716,6 @@ bool read_array_next(string& value)
     if (value.contains(',', 0) || value.contains(';', 0))
     {
 	value = value.after(0);
-
-	if (!gdb->has_array_braces())
-	{
-	    // Ladebug doesn't end array with "}". For a multi-dimensional
-	    // array, we have to detect the next dimmension: '[N] = [N] ='
-#if RUNTIME_REGEX
-            static regex rxdoubleindex("[[]-?[0-9]+][ \f\t]+*=[ \f\t]+[[]-?[0-9]+](.|\n)*");
-#endif
-            if (value.matches(rxdoubleindex))
-		return false;
-
-	    if (value.matches(rxindex))
-		value = value.after('=');
-	}
 
 	read_leading_junk (value);
 	return !value.empty() && !is_ending(value); // More stuff follows

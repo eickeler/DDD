@@ -988,14 +988,10 @@ static void open_session(const string& session)
     switch (gdb->type())
     {
     case BASH: shortcuts = XtNbashDisplayShortcuts; break;
-    case DBG:  shortcuts = XtNdbgDisplayShortcuts;  break;
-    case DBX:  shortcuts = XtNdbxDisplayShortcuts;  break;
     case GDB:  shortcuts = XtNgdbDisplayShortcuts;  break;
     case JDB:  shortcuts = XtNjdbDisplayShortcuts;  break;
     case MAKE: shortcuts = XtNmakeDisplayShortcuts; break;
     case PERL: shortcuts = XtNperlDisplayShortcuts; break;
-    case PYDB: shortcuts = XtNpydbDisplayShortcuts; break;
-    case XDB:  shortcuts = XtNxdbDisplayShortcuts;  break;
     case DEBUGGER_INVALID: break;
     }
 
@@ -1005,12 +1001,6 @@ static void open_session(const string& session)
     {
     case BASH:
 	app_data.bash_display_shortcuts = display_shortcuts.chars();
-	break;
-    case DBG:  
-         app_data.dbg_display_shortcuts  = display_shortcuts.chars(); 
-	break;
-    case DBX:
-	app_data.dbx_display_shortcuts  = display_shortcuts.chars();
 	break;
     case GDB:
 	app_data.gdb_display_shortcuts  = display_shortcuts.chars();
@@ -1023,12 +1013,6 @@ static void open_session(const string& session)
 	break;
     case PERL:
 	app_data.perl_display_shortcuts = display_shortcuts.chars();
-	break;
-    case PYDB:
-	app_data.pydb_display_shortcuts = display_shortcuts.chars();
-	break;
-    case XDB:
-	app_data.xdb_display_shortcuts  = display_shortcuts.chars();
 	break;
     case DEBUGGER_INVALID: break;
     }
@@ -1051,20 +1035,8 @@ static void open_session(const string& session)
     settings = string(config_get_string("bash.settings"));
 	break;
 
-    case DBG:
-    settings = string(config_get_string("dbg.settings"));
-	break;
-
-    case DBX:
-    settings = string(config_get_string("dbx.settings"));
-	break;
-
     case GDB:
     settings = string(config_get_string("gdb.settings"));
-	break;
-
-    case XDB:
-    settings = string(config_get_string("xdb.settings"));
 	break;
 
     case JDB:
@@ -1073,10 +1045,6 @@ static void open_session(const string& session)
 
     case MAKE:
     settings = string(config_get_string("make.settings"));
-	break;
-
-    case PYDB:
-    settings = string(config_get_string("pydb.settings"));
 	break;
 
     case PERL:
@@ -1118,14 +1086,6 @@ void RestartDebuggerCB(Widget, XtPointer, XtPointer)
 	GDBAgent_PERL_settings = (char *) settings.chars();
 	break;
 
-    case DBG:
-	GDBAgent_DBG_settings = (char *) settings.chars();
-	break;
-
-    case DBX:
-	GDBAgent_DBX_settings = (char *) settings.chars();
-	break;
-
     case GDB:
 	GDBAgent_GDB_settings = (char *) settings.chars();
 	break;
@@ -1142,14 +1102,6 @@ void RestartDebuggerCB(Widget, XtPointer, XtPointer)
 	GDBAgent_PERL_settings = (char *) settings.chars();
 	break;
 
-    case PYDB:
-	GDBAgent_PYDB_settings = (char *) settings.chars();
-	break;
-
-    case XDB:
-	GDBAgent_XDB_settings = (char *) settings.chars();
-	break;
-
     case DEBUGGER_INVALID: break;
     }
 
@@ -1163,7 +1115,7 @@ void RestartDebuggerCB(Widget, XtPointer, XtPointer)
     gdb->abort();
 
     // Start GDB again
-    start_gdb(false);
+    start_gdb();
 }
 
 
