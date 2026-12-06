@@ -1,6 +1,12 @@
 DDD News						-*- text -*-
 ********
 
+DDD-3.6.0rcX
+
+Remove support for DBX, XDB, PYDB and DBG
+
+
+
 DDD-3.5.0 (Fiordland)
 =====================
 
