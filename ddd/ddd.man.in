@@ -40,12 +40,8 @@
 .B @ddd@
 .RB "[\|" \-\-help "\|]"
 .RB "[\|" \-\-gdb "\|]"
-.RB "[\|" \-\-dbx "\|]"
-.RB "[\|" \-\-ladebug "\|]"
 .RB "[\|" \-\-wdb "\|]"
-.RB "[\|" \-\-xdb "\|]"
 .RB "[\|" \-\-jdb "\|]"
-.RB "[\|" \-\-pydb "\|]"
 .RB "[\|" \-\-perl "\|]"
 .RB "[\|" \-\-debugger
 .I name\c
@@ -106,8 +102,7 @@ effects of one bug and go on to learn about another.
 debugger (\s-1GDB\s+1) provide a command-line interface and a
 multitude of commands for these and other debugging purposes.
 \s-1@DDD@\s+1 is a comfortable \fIgraphical user interface\fR around
-an inferior \s-1GDB\s+1, \s-1DBX\s+1, Ladebug, \s-1XDB\s+1,
-\s-1JDB\s+1, Python debugger, or Perl debugger.
+an inferior \s-1GDB\s+1, \s-1JDB\s+1, Bash debugger, or Perl debugger.
 .PP
 \s-1@DDD@\s+1 is invoked with the shell command \fBddd\fR.  You can
 open a program to be debugged using `\fBFile\(->Open Program\fR' (the
@@ -147,28 +142,23 @@ here, use the `\fB\-\-debugger\fR' option, below.
 .B \-\-configuration
 Show the \s-1@DDD@\s+1 configuration settings and exit.
 .TP
-.B \-\-dbx
-Run the \s-1DBX\s+1 debugger as inferior debugger.
-.TP
 .B \-\-debugger \fIname\fR
 Invoke the inferior debugger \fIname\fR.  This is useful if you have
 several debugger versions around, or if the inferior debugger cannot
-be invoked as `\fBgdb\fR', `\fBdbx\fR', `\fBxdb\fR', `\fBjdb\fR',
-`\fBpydb\fR', or `\fBperl\fR' respectively.
+be invoked as `\fBgdb\fR', `\fBjdb\fR', or `\fBperl\fR' respectively.
 .br
 This option can also be used to pass options to the inferior debugger
 that would otherwise conflict with \s-1@DDD@\s+1 options.  For
-instance, to pass the option `\fB\-d \fIdirectory\fR' to \s-1XDB\s+1,
+instance, to pass the option `\fB\-d \fIdirectory\fR' to \s-1GDB\s+1,
 use:
 .sp
 .br
-  \fB@ddd@\ \-\-debugger "xdb \-d \fIdirectory\fB"\fR
+  \fB@ddd@\ \-\-debugger "gdb \-d \fIdirectory\fB"\fR
 .br
 .sp
 If you use the `\fB\-\-debugger\fR' option, be sure that the type of
 inferior debugger is specified as well.  That is, use one of the
-options `\fB\-\-gdb\fR', `\fB\-\-dbx\fR', `\fB\-\-xdb\fR',
-`\fB\-\-jdb\fR'\, `\fB\-\-pydb\fR', or `\fB\-\-perl\fR' (unless the
+options `\fB\-\-gdb\fR', `\fB\-\-jdb\fR'\,  or `\fB\-\-perl\fR' (unless the
 default setting works fine).
 .TP
 .B \-\-gdb
@@ -186,14 +176,8 @@ option is not used, use \fIusername\fR as remote user name.
 .B \-\-jdb
 Run \s-1JDB\s+1 as inferior debugger.
 .TP
-.B \-\-ladebug
-Run Ladebug as inferior debugger.
-.TP
 .B \-\-perl
 Run Perl as inferior debugger.
-.TP
-.B \-\-pydb
-Run \s-1PYDB\s+1 as inferior debugger.
 .TP 
 .B \-\-rhost \fR[\|\fIusername\fB@\fR\|]\|\fIhostname\fR
 Run the inferior debugger interactively on the remote host
@@ -212,9 +196,6 @@ Show the \s-1@DDD@\s+1 version and exit.
 .TP
 .B \-\-wdb
 Run the \s-1WDB\s+1 debugger as inferior debugger.
-.TP
-.B \-\-xdb
-Run \s-1XDB\s+1 as inferior debugger.
 .PP
 A full list of options, including important options of the inferior
 debugger, can be found in the \s-1@DDD@\s+1 manual.
@@ -224,9 +205,7 @@ debugger, can be found in the \s-1@DDD@\s+1 manual.
 .\" ---------------
 .BR X (1),
 .BR gdb (1),
-.BR dbx (1),
 .BR wdb (1),
-.BR xdb (1),
 .BR perldebug (1)
 .PP
 .RB "`\|" ddd "\|'"
@@ -247,10 +226,6 @@ Using \s-1GDB\s+1: A Guide to the \s-1GNU\s+1 Source-Level Debugger\c
 Java Language Debugging\c
 \&, at \fBhttp://java.sun.com/\fR (and its mirrors) in 
 \fB/products/jdk/1.1/debugging/\fR
-.PP
-.I
-The Python Language\c
-\&, at \fBhttp://www.python.org/\fR and its mirrors.
 .PP
 .I
 \s-1DDD\s+1\(em\&A Free Graphical Front-End for \s-1UNIX\s+1 Debuggers\c
@@ -294,7 +269,7 @@ For more information on this list, send a mail to
 .\" ---------------
 .\"
 This manual page is Copyright \(co 2001 Universität Passau, Germany
-and \(co 2001-2004 Free Software Foundation, Inc.
+and \(co 2001-2026 Free Software Foundation, Inc.
 .PP
 Permission is granted to make and distribute verbatim copies of this
 manual page provided the copyright notice and this permission notice
