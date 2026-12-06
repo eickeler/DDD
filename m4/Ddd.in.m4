@@ -80,8 +80,7 @@ Ddd*appDefaultsVersion: @VERSION@
 ! User-settable resources
 !-----------------------------------------------------------------------------
 
-! The inferior debugger type. One of: bash, dbx, gdb, jdb, remake, perl, pydb, 
-!	                              or xdb.
+! The inferior debugger type. One of: bash, gdb, jdb, remake, or perl.
 Ddd*debugger: gdb
 
 ! If true, determine debugger automatically from args upon start-up.
@@ -196,13 +195,10 @@ Ddd*termType: @XTERM@
 ! * GDB provides a `tty' command to redirect I/O to a separate tty.
 !   This is portable, but on some systems, there is the nasty side-effect
 !   that redirection can not be undone.
-!   For DBX, this means using the `dbxenv run_io pty' and `dbxenv run_pty'
-!   commands to redirect I/O to the execution window.
 !   Set `useTTYCommand' to `on' to enable this behaviour.
 ! 
 ! * As an alternative, DDD can redirect the process I/O explicitly,
-!   without using the `tty' command.  This is done with XDB and 
-!   with DBX versions that do not support tty redirection.
+!   without using the `tty' command. 
 !   Explicit redirection may fail if you use a non-standard shell.
 !   Set `useTTYCommand' to `off' to enable this behaviour.
 !   
@@ -458,15 +454,7 @@ Ddd*gdbDisplayShortcuts: \
 /x ()	// Convert to Hex\n\
 /o ()	// Convert to Oct
 
-Ddd*dbxDisplayShortcuts:  
-Ddd*xdbDisplayShortcuts:
 Ddd*jdbDisplayShortcuts:
-
-Ddd*pydbDisplayShortcuts:  \
-/t ()	// Convert to Bin\n\
-/d ()	// Convert to Dec\n\
-/x ()	// Convert to Hex\n\
-/o ()	// Convert to Oct
 
 Ddd*perlDisplayShortcuts:  \
 sprintf("%#x", ())	// Convert to Hex\n\
@@ -514,44 +502,11 @@ Ddd*gdbSettings: \
 set print asm-demangle on\n
 
 
-! The DBX initialization commands. Make sure the TTY is in a proper state,
-! by invoking a `stty' command; Some DBXes require this.
-!
-! Do not change these settings.  Use a personal `~/.dbxinit' 
-! or `~/.dbxrc' file to customize DBX.
-Ddd*dbxInitCommands: \
-sh stty -echo -onlcr\n\
-set $page = 1\n
-
-! The DBX settings.  Usually overridden in `~/.ddd/init'.
-Ddd*dbxSettings:
-
-
-! The XDB initialization commands.  Define some macros to make common 
-! commands available.
-!
-! Do not change these settings.  Use a personal `~/.xdbrc' file
-! to customize DBX.
-Ddd*xdbInitCommands: \
-sm\n\
-def run r\n\
-def cont c\n\
-def next S\n\
-def step s\n\
-def quit q\n\
-def finish { bu \\1t ; c ; L }\n
-
 Ddd*bashInitCommands: \
   set prompt bashdb$_Dbg_less$_Dbg_greater$_Dbg_space\n
 
 ! The Bash Debugger settings.  Usually overridden in `~/.ddd/init'.
 Ddd*bashSettings:
-
-! The PHP DBG initialization commands.  Nothing special.
-Ddd*dbgInitCommands:
-
-! The PHP DBG Debugger settings.  Usually overridden in `~/.ddd/init'.
-Ddd*dbgSettings:
 
 ! The JDB initialization commands.  Nothing special.
 Ddd*jdbInitCommands:
@@ -572,15 +527,6 @@ o CommandSet=580\n
 
 ! The Perl Debugger settings.  Usually overridden in `~/.ddd/init'.
 Ddd*perlSettings:
-
-! The PYDB initialization commands.  Nothing special.
-Ddd*pydbInitCommands:
-
-! The PYDB settings.  Usually overridden in `~/.ddd/init'.
-Ddd*pydbSettings:
-
-! The XDB settings.  Usually overridden in `~/.ddd/init'.
-Ddd*xdbSettings:
 
 ! If on, let GDB source all initialization commands from a temporary file.
 ! This is slightly faster than processing each command separately,
@@ -2819,20 +2765,12 @@ Ddd*dataMenu.info args.acceleratorText: @accel Alt+U
 Ddd*dataMenu.info args.documentationString: \
 @rm Display the argument variables of the current stack frame
 
-! This item is visible in DBX only.
+! This item is visible in JDB only.
 Ddd*dataMenu.dump.labelString:		Display Local Variables
 Ddd*dataMenu.dump.mnemonic:		L
 Ddd*dataMenu.dump.accelerator:		Meta<Key>L
 Ddd*dataMenu.dump.acceleratorText:	@accel Alt+L
 Ddd*dataMenu.dump.documentationString: \
-@rm Display all local variables of the current stack frame
-
-! This item is visible in XDB only.
-Ddd*dataMenu.l.labelString:		Display Local Variables
-Ddd*dataMenu.l.mnemonic:		L
-Ddd*dataMenu.l.accelerator:		Meta<Key>L
-Ddd*dataMenu.l.acceleratorText:		@accel Alt+L
-Ddd*dataMenu.l.documentationString: \
 @rm Display all local variables of the current stack frame
 
 ! This item is visible in JDB only.
@@ -3288,9 +3226,9 @@ WIDGET(Source Preferences)\n\
 ITEM The LBL(Tool Buttons) can be placed\n\
     SUBITEM in the LBL(Command Tool) which can be moved around DDD, or\n\
     SUBITEM in the LBL(Source Window), as line of buttons.\n\
-ITEM Using DBX, DDD can refer to program sources\n\
+ITEM Unless using GDB, DDD can refer to program sources\n\
     SUBITEM by LBL(path name), or\n\
-    SUBITEM by LBL(base name), as required by some DBX variants.\n\
+    SUBITEM by LBL(base name).\n\
 ITEM If LBL(Find words only) is set, only complete words are found.\n\
     Otherwise, DDD finds arbitrary occurrences.\n\
 ITEM If LBL(Find case sensitive) is set, search is case-sensitive.\n\
@@ -3501,13 +3439,9 @@ Ddd*preferences*automatic.labelString:		\
 Determine Automatically from Arguments
 Ddd*preferences*debugger.labelString:		
 Ddd*debuggerMenu*bash.labelString:		Bash
-Ddd*debuggerMenu*dbg.labelString:		DBG
-Ddd*debuggerMenu*dbx.labelString:		DBX
 Ddd*debuggerMenu*gdb.labelString:		GDB
 Ddd*debuggerMenu*jdb.labelString:		JDB
 Ddd*debuggerMenu*perl.labelString:		Perl
-Ddd*debuggerMenu*pydb.labelString:		PYDB
-Ddd*debuggerMenu*xdb.labelString:		XDB
 Ddd*debuggerMenu.numColumns:	      	        1
 
 Ddd*preferences*startupWindows.labelString:     Startup Windows
@@ -6468,8 +6402,7 @@ ITEM If @GDB@ is the correct inferior debugger, but could not be found,\n\
     re-invoke DDD, but use the SAMP(--debugger VAR(path)) option to specify\n\
     the full @GDB@ path VAR(path).\n\
 ITEM If you started DDD without arguments, re-invoke DDD,\n\
-    but give it an executable as argument.  XDB and some DBX versions\n\
-    require being invoked with an executable.\n\
+    but give it an executable as argument.\n\
 ITEM DDD passes all unknown options to @GDB@.  If @GDB@ choked on\n\
     some options intended for DDD, use the DDD SAMP(--help) option to\n\
     get a list of valid DDD options.\n\

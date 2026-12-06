@@ -79,8 +79,7 @@
 ! User-settable resources
 !-----------------------------------------------------------------------------
 
-! The inferior debugger type. One of: bash, dbx, gdb, jdb, remake, perl, pydb, 
-!	                              or xdb.
+! The inferior debugger type. One of: bash, gdb, jdb, remake, or perl.
 @Ddd@*debugger: gdb
 
 ! If true, determine debugger automatically from args upon start-up.
@@ -182,11 +181,6 @@
 @Ddd@*termCommand: @XTERM@ -bg 'grey96' -fg 'black' \
 -cr 'DarkGreen' -fa '@FONT@' -title '@DDD@: Execution Window' -e /bin/sh -c
 
-! The command to invoke to select fonts.
-! The string `@FONT@' is replaced by the current @DDD@ default font.
-@Ddd@*fontSelectCommand: @XFONTSEL@ -bg 'grey' -fg 'black' -fn '@FONT@' \
--title '@DDD@: @TYPE@ selector' -print
-
 
 ! The terminal type provided by `termCommand' (that is, the value of
 ! the TERM environment variable to be passed to the debugged program)
@@ -200,13 +194,10 @@
 ! * GDB provides a `tty' command to redirect I/O to a separate tty.
 !   This is portable, but on some systems, there is the nasty side-effect
 !   that redirection can not be undone.
-!   For DBX, this means using the `dbxenv run_io pty' and `dbxenv run_pty'
-!   commands to redirect I/O to the execution window.
 !   Set `useTTYCommand' to `on' to enable this behaviour.
 ! 
 ! * As an alternative, @DDD@ can redirect the process I/O explicitly,
-!   without using the `tty' command.  This is done with XDB and 
-!   with DBX versions that do not support tty redirection.
+!   without using the `tty' command. 
 !   Explicit redirection may fail if you use a non-standard shell.
 !   Set `useTTYCommand' to `off' to enable this behaviour.
 !   
@@ -331,9 +322,6 @@ gvim @FILE@ +@LINE@ \
 ! The string '@NAME@' is replaced by a window name assigned by @DDD@.
 @Ddd@*plotCommand: \
 gnuplot -e \"set terminal x11 window '@X_ID@' title '@NAME@' font '@FONT@'\" -
-
-! The Gnuplot window class.
-@Ddd@*plotWindow: Gnuplot
 
 ! Gnuplot initialization commands.  Issued at the start of each Gnuplot
 @Ddd@*plotInitCommands:
@@ -465,15 +453,7 @@ run\nbreak^C\nstep\nstepi\nnext\nnexti\nuntil\nfinish\ncont\n\kill\n\up\ndown
 /x ()	// Convert to Hex\n\
 /o ()	// Convert to Oct
 
-@Ddd@*dbxDisplayShortcuts:  
-@Ddd@*xdbDisplayShortcuts:
 @Ddd@*jdbDisplayShortcuts:
-
-@Ddd@*pydbDisplayShortcuts:  \
-/t ()	// Convert to Bin\n\
-/d ()	// Convert to Dec\n\
-/x ()	// Convert to Hex\n\
-/o ()	// Convert to Oct
 
 @Ddd@*perlDisplayShortcuts:  \
 sprintf("%#x", ())	// Convert to Hex\n\
@@ -521,44 +501,11 @@ set verbose off\n
 set print asm-demangle on\n
 
 
-! The DBX initialization commands. Make sure the TTY is in a proper state,
-! by invoking a `stty' command; Some DBXes require this.
-!
-! Do not change these settings.  Use a personal `~/.dbxinit' 
-! or `~/.dbxrc' file to customize DBX.
-@Ddd@*dbxInitCommands: \
-sh stty -echo -onlcr\n\
-set $page = 1\n
-
-! The DBX settings.  Usually overridden in `~/.@ddd@/init'.
-@Ddd@*dbxSettings:
-
-
-! The XDB initialization commands.  Define some macros to make common 
-! commands available.
-!
-! Do not change these settings.  Use a personal `~/.xdbrc' file
-! to customize DBX.
-@Ddd@*xdbInitCommands: \
-sm\n\
-def run r\n\
-def cont c\n\
-def next S\n\
-def step s\n\
-def quit q\n\
-def finish { bu \\1t ; c ; L }\n
-
 @Ddd@*bashInitCommands: \
   set prompt bashdb$_Dbg_less$_Dbg_greater$_Dbg_space\n
 
 ! The Bash Debugger settings.  Usually overridden in `~/.@ddd@/init'.
 @Ddd@*bashSettings:
-
-! The PHP DBG initialization commands.  Nothing special.
-@Ddd@*dbgInitCommands:
-
-! The PHP DBG Debugger settings.  Usually overridden in `~/.@ddd@/init'.
-@Ddd@*dbgSettings:
 
 ! The JDB initialization commands.  Nothing special.
 @Ddd@*jdbInitCommands:
@@ -579,15 +526,6 @@ o CommandSet=580\n
 
 ! The Perl Debugger settings.  Usually overridden in `~/.@ddd@/init'.
 @Ddd@*perlSettings:
-
-! The PYDB initialization commands.  Nothing special.
-@Ddd@*pydbInitCommands:
-
-! The PYDB settings.  Usually overridden in `~/.@ddd@/init'.
-@Ddd@*pydbSettings:
-
-! The XDB settings.  Usually overridden in `~/.@ddd@/init'.
-@Ddd@*xdbSettings:
 
 ! If on, let GDB source all initialization commands from a temporary file.
 ! This is slightly faster than processing each command separately,
@@ -743,9 +681,6 @@ main_vxworks
 ! The time (in ms) to wait before updating glyph positions while scrolling
 @Ddd@*glyphUpdateDelay: 5
 
-! Do we wish to display line numbers? (Default in @DDD@ 2.1.1 and earlier)
-@Ddd@*displayLineNumbers: on
-
 ! Do we wish to cache source files in memory?
 @Ddd@*cacheSourceFiles: on
 
@@ -823,9 +758,6 @@ main_vxworks
 
 
 ! Status line
-
-! Should the status line be placed at the bottom?
-@Ddd@*statusAtBottom: on
 
 ! Number of status messages to be kept in status history
 @Ddd@*statusHistorySize: 20
@@ -1026,9 +958,6 @@ main_vxworks
 @Ddd@*XmTextField.background:	   grey96
 @Ddd@*GraphEdit.background:	   grey96
 @Ddd@*XmList.background:		   grey96
-@Ddd@*graph_edit_panner.background:  grey
-@Ddd@*graph_edit_panner.foreground:  grey
-@Ddd@*graph_edit_panner.shadowColor: black
 
 ! Red, green and blue buttons.
 @Ddd@*break.foreground:		   red4
@@ -1258,7 +1187,11 @@ Shift<Key>Next:		next-page(extend)	    \n\
 ~Ctrl ~Shift ~Meta<Key>End:		gdb-end-of-line()	\n\
 ~Ctrl ~Shift ~Meta<Key>R7:		gdb-beginning-of-line()	\n\
 ~Ctrl ~Shift ~Meta<Key>R13:		gdb-end-of-line()	\n\
-~Ctrl ~Shift ~Meta<Key>Tab:		gdb-complete-command()	\n
+~Ctrl ~Shift ~Meta<Key>Tab:		gdb-complete-command()	\n\
+~s ~c ~m ~a Button1<Btn4Down>: \
+	scroll-one-line-down() scroll-one-line-down() scroll-one-line-down() process-bselect(extend-adjust)\n\
+~s ~c ~m ~a Button1<Btn5Down>: \
+	scroll-one-line-up() scroll-one-line-up() scroll-one-line-up() process-bselect(extend-adjust)\n
 
 
 ! Have some of these in argument fields as well
@@ -3740,7 +3673,6 @@ but proceed through subroutine calls.\n\
 @tt \342\227\276 @rm @bf Find Case Sensitive@rm  enables case-sensitive search.\n\
     If unset, occurrences are found regardless of case.\n\
 \n\
-@tt \342\227\276 @bf Display Line Numbers@rm  @tt -@rm  enable numbered source lines.\n\
 @tt \342\227\276 @bf Display Machine Code@rm  @tt -@rm  enable disassembling of the current function.\n\
 \n\
 @tt \342\227\276 @bf Edit Source...@rm  @tt -@rm  invoke text editor for current source.\n\
@@ -3760,7 +3692,6 @@ but proceed through subroutine calls.\n\
 @tt \342\227\276 @rm @bf Find Case Sensitive@rm  enables case-sensitive search.\n\
     If unset, occurrences are found regardless of case.\n\
 \n\
-@tt \342\227\276 @bf Display Line Numbers@rm  @tt -@rm  enable numbered source lines.\n\
 @tt \342\227\276 @bf Display Machine Code@rm  @tt -@rm  enable disassembling of the current function.\n\
 \n\
 @tt \342\227\276 @bf Edit Source...@rm  @tt -@rm  invoke text editor for current source.\n\
@@ -3812,13 +3743,6 @@ but proceed through subroutine calls.\n\
 @Ddd@*sourceMenu.disassemble.acceleratorText:	@accel Alt+4
 @Ddd@*sourceMenu.disassemble.documentationString:\
 @rm Toggle display of machine code window
-
-@Ddd@*sourceMenu.lineNumbers.labelString:		Display Line Numbers
-@Ddd@*sourceMenu.lineNumbers.mnemonic:		N
-@Ddd@*sourceMenu.lineNumbers.accelerator:		Meta<Key>N
-@Ddd@*sourceMenu.lineNumbers.acceleratorText:	@accel Alt+N
-@Ddd@*sourceMenu.lineNumbers.documentationString:\
-@rm Toggle displaying source line numbers
 
 @Ddd@*sourceMenu.edit.labelString:	Edit Source...
 @Ddd@*sourceMenu.edit.mnemonic:		E
@@ -3949,20 +3873,12 @@ but proceed through subroutine calls.\n\
 @Ddd@*dataMenu.info args.documentationString: \
 @rm Display the argument variables of the current stack frame
 
-! This item is visible in DBX only.
+! This item is visible in JDB only.
 @Ddd@*dataMenu.dump.labelString:		Display Local Variables
 @Ddd@*dataMenu.dump.mnemonic:		L
 @Ddd@*dataMenu.dump.accelerator:		Meta<Key>L
 @Ddd@*dataMenu.dump.acceleratorText:	@accel Alt+L
 @Ddd@*dataMenu.dump.documentationString: \
-@rm Display all local variables of the current stack frame
-
-! This item is visible in XDB only.
-@Ddd@*dataMenu.l.labelString:		Display Local Variables
-@Ddd@*dataMenu.l.mnemonic:		L
-@Ddd@*dataMenu.l.accelerator:		Meta<Key>L
-@Ddd@*dataMenu.l.acceleratorText:		@accel Alt+L
-@Ddd@*dataMenu.l.documentationString: \
 @rm Display all local variables of the current stack frame
 
 ! This item is visible in JDB only.
@@ -4449,9 +4365,9 @@ Warn if Multiple @DDD@ Instances are Running
 @tt \342\227\276 @rm The @bf Tool Buttons@rm  can be placed\n\
     @tt -@rm  in the @bf Command Tool@rm  which can be moved around @DDD@, or\n\
     @tt -@rm  in the @bf Source Window@rm , as line of buttons.\n\
-@tt \342\227\276 @rm Using DBX, @DDD@ can refer to program sources\n\
+@tt \342\227\276 @rm Unless using GDB, @DDD@ can refer to program sources\n\
     @tt -@rm  by @bf path name@rm , or\n\
-    @tt -@rm  by @bf base name@rm , as required by some DBX variants.\n\
+    @tt -@rm  by @bf base name@rm .\n\
 @tt \342\227\276 @rm If @bf Find words only@rm  is set, only complete words are found.\n\
     Otherwise, @DDD@ finds arbitrary occurrences.\n\
 @tt \342\227\276 @rm If @bf Find case sensitive@rm  is set, search is case-sensitive.\n\
@@ -4523,7 +4439,7 @@ Tab Width\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \
         suitable for homogeneous structures only.\n\
     @tt -@rm  @bf Automatic layout@rm  makes @DDD@ relayout the graph\n\
         after each change.\n\
-@tt \342\227\276 @rm @bf Mini-Map@rm  is a small overview widget on the bottom left:\n\
+@tt \342\227\276 @rm @bf Mini-Map@rm  is a small overview widget on the bottom right:\n\
     @tt -@rm  @bf On@rm : Always show the mini-map.\n\
     @tt -@rm  @bf Auto@rm : Show the mini-map when needed.\n\
     @tt -@rm  @bf Off@rm : Never show the mini-map.\n\
@@ -4602,7 +4518,7 @@ These preferences are effective only after a restart.\n\
         where source, data, and the @GDB@ console are stacked.\n\
     @tt -@rm  @bf Side by Side Windows@rm  means to use one top-level window\n\
         where the source and the @GDB@ console are on the left side and the\n\
-        data console on the right side.\n\
+        data window on the right side.\n\
     @tt -@rm  @bf Separate Windows@rm  means to use a separate top-level window\n\
         for each of source, data, and the @GDB@ console.\n\
 @tt \342\227\276 @rm The @bf Ctrl+C@rm  and @bf Ctrl+A@rm  keys can be bound to different actions.\n\
@@ -4662,13 +4578,9 @@ Click on @bf Reset@rm  to restore the saved preferences.
 Determine Automatically from Arguments
 @Ddd@*preferences*debugger.labelString:		
 @Ddd@*debuggerMenu*bash.labelString:		Bash
-@Ddd@*debuggerMenu*dbg.labelString:		DBG
-@Ddd@*debuggerMenu*dbx.labelString:		DBX
 @Ddd@*debuggerMenu*gdb.labelString:		GDB
 @Ddd@*debuggerMenu*jdb.labelString:		JDB
 @Ddd@*debuggerMenu*perl.labelString:		Perl
-@Ddd@*debuggerMenu*pydb.labelString:		PYDB
-@Ddd@*debuggerMenu*xdb.labelString:		XDB
 @Ddd@*debuggerMenu.numColumns:	      	        1
 
 @Ddd@*preferences*startupWindows.labelString:     Startup Windows
@@ -4701,7 +4613,6 @@ Use the buttons above to view and change other preferences.\n\
 Click on @bf Reset@rm  to restore the saved preferences.
 
 
-@Ddd@*preferences*appearance*default.labelString:	 Default Font
 @Ddd@*preferences*appearance*variableWidth.labelString: Variable Width Font
 @Ddd@*preferences*appearance*fixedWidth.labelString:	 Fixed Width Font
 @Ddd@*preferences*appearance*data.labelString:	         Data Font
@@ -4709,7 +4620,6 @@ Click on @bf Reset@rm  to restore the saved preferences.
 @Ddd@*preferences*appearance*name.text.columns:	 20
 @Ddd@*preferences*appearance*size.label.labelString:	 Size
 @Ddd@*preferences*appearance*size.text.columns:	 3
-@Ddd@*preferences*appearance*browse.labelString:	 Browse...
 
 
 @Ddd@*preferences*helpers*helpString: \
@@ -4744,11 +4654,7 @@ Click on @bf Reset@rm  to restore the saved preferences.
 @Ddd@*preferences*get_core*labelString:		Get Core File
 @Ddd@*preferences*ps*labelString:			List Processes
 @Ddd@*preferences*term*labelString:		Execution Window
-@Ddd@*preferences*uncompress*labelString:		Uncompress
 @Ddd@*preferences*plot*labelString:		Plot
-@Ddd@*preferences*plot_window*labelString:	Plot Window
-@Ddd@*preferences*extern*labelString:		External
-@Ddd@*preferences*builtin*labelString:		Builtin
 @Ddd@*preferences*text.columns:			47
 
 
@@ -5029,22 +4935,6 @@ Use @bf Edit->@bf Save Options@rm  to save all shortcuts.
 ! Graph Editor
 !-----------------------------------------------------------------------------
 
-@Ddd@*graph_edit_panner.backgroundPixmap:	25_foreground
-@Ddd@*graph_edit_panner.defaultScale:	10
-@Ddd@*graph_edit_panner.@TRANSLATIONS@: \
-#override\n\
-<Btn1Down>:	   @ddd@-get-focus() start()\n\
-<Btn2Down>:	   @ddd@-get-focus() abort()\n\
-<Key>osfLeft:	   page(-.5p, +0)\n\
-<Key>osfRight:	   page(+.5p, +0)\n\
-<Key>osfUp:	   page(+0, -.5p)\n\
-<Key>osfDown:	   page(+0, +.5p)\n\
-<Key>osfBeginLine: page(0,0)\n\
-<Key>osfBackSpace: page(-1p, -1p)\n\
-<Key>osfDelete:	   page(-1p, -1p)\n\
-Shift<Key>Tab:	   @ddd@-prev-tab-group()\n\
-<Key>Tab:	   @ddd@-next-tab-group()\n
-
 @Ddd@*graph_edit.highlightOnEnter:	On
 @Ddd@*graph_edit.navigationType:		TAB_GROUP
 
@@ -5112,13 +5002,6 @@ Using @bs mouse button 2@rm  (or @key Shift@rm  + @bs mouse button 1@rm ) instea
 @tt \342\227\276 @rm Using @bs mouse button 3@rm , click on the background\n\
     to create new displays via a popup menu.
 
-
-@Ddd@*graph_edit_panner.helpString:	\
-@bs Panner@rm \n\
-\n\
-Drag the slider with @bs mouse button 1@rm  to scroll the data window.
-@Ddd@*graph_edit_panner.tipString:	\
-@rm Scroll data window
 
 
 !-----------------------------------------------------------------------------
@@ -7819,8 +7702,7 @@ Here are some hints that may help you out:\n\
     re-invoke @DDD@, but use the `@tt --debugger @sl path@rm @rm' option to specify\n\
     the full @GDB@ path @sl path@rm .\n\
 @tt \342\227\276 @rm If you started @DDD@ without arguments, re-invoke @DDD@,\n\
-    but give it an executable as argument.  XDB and some DBX versions\n\
-    require being invoked with an executable.\n\
+    but give it an executable as argument.\n\
 @tt \342\227\276 @rm @DDD@ passes all unknown options to @GDB@.  If @GDB@ choked on\n\
     some options intended for @DDD@, use the @DDD@ `@tt --help@rm' option to\n\
     get a list of valid @DDD@ options.\n\
@@ -8211,15 +8093,6 @@ The printing has been cancelled.\n\
 \n\
 Please try another file name and try again.
 
-@Ddd@*unknown_plot_term_type_error: @DDD@: Unknown Plot Terminal Type
-@Ddd@*unknown_plot_term_type_error*helpString:	\
-@rm @DDD@ does not know the plot terminal type specified in the\n\
-`@tt .plotTermType@rm' resource.\n\
-Possible `@tt .plotTermType@rm' values include `@tt xlib@rm' and `@tt x11@rm'.\n\
-\n\
-Please set up the `@tt .plotTermType@rm' resource\n\
-in your `@tt ~/.@ddd@/init@rm' file and try again.
-
 @Ddd@*tty_exec_error.dialogTitle: @DDD@: No Execution Window
 @Ddd@*tty_exec_error*helpString:	\
 @rm The terminal emulator for the execution window\n\
@@ -8269,30 +8142,15 @@ Please verify whether `@tt ~/.@ddd@/init@rm' is writable and try again.
 
 @Ddd@*no_license_error.dialogTitle: @DDD@: No License
 @Ddd@*no_license_error*helpString:	\
-@rm The @DDD@ license could not be uncompressed.\n\
-\n\
-Please verify the contents of the\n\
-@bf Edit->@bf Preferences->@bf Helpers->@bf Uncompress@rm \n\
-setting and make sure that the given\n\
-uncompressing program is within your executable path.
+@rm The @DDD@ license could not be opened.
 
 @Ddd@*no_news_error.dialogTitle: @DDD@: No news is good news
 @Ddd@*no_news_error*helpString:	\
-@rm The @DDD@ news could not be uncompressed.\n\
-\n\
-Please verify the contents of the\n\
-@bf Edit->@bf Preferences->@bf Helpers->@bf Uncompress@rm \n\
-setting and make sure that the given\n\
-uncompressing program is within your executable path.
+@rm The @DDD@ news could not be opened.
 
 @Ddd@*no_ddd_manual_error.dialogTitle: @DDD@: No Manual
 @Ddd@*no_ddd_manual_error*helpString:	\
-@rm The @DDD@ manual could not be uncompressed.\n\
-\n\
-Please verify the contents of the\n\
-@bf Edit->@bf Preferences->@bf Helpers->@bf Uncompress@rm \n\
-setting and make sure that the given\n\
-uncompressing program is within your executable path.
+@rm The @DDD@ manual could not be opened.
 
 @Ddd@*no_ddd_man_page_error.dialogTitle: @DDD@: No Manual
 @Ddd@*no_ddd_man_page_error*helpString:	\
