@@ -30,7 +30,7 @@ dnl
 dnl
 dnl
 dnl The product version, in the form `MAJOR-NUMBER.MINOR-NUMBER[.PATCHLEVEL]'
-AC_INIT([ddd],[3.5.0],[ddd@gnu.org])
+AC_INIT([ddd],[3.6.0rcX],[ddd@gnu.org])
 NICKNAME="Fiordland"
 AC_SUBST(NICKNAME)
 EXPIRES=
