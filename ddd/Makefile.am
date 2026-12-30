@@ -1424,8 +1424,12 @@ DIST_STUFF = $(srcdir)/header.ps $(srcdir)/trailer.ps \
 	     $(srcdir)/../doc/TIPS  $(srcdir)/../doc/ddd-paper.pdf  \
 	     $(srcdir)/../doc/ddd-paper.ps  $(srcdir)/../doc/sample.dddinit
 
+# Test scripts for the Perl, Bash and Zsh debuggers (like cxxtest.C for GDB)
+DEBUGGER_TEST_FILES = $(srcdir)/perltest.pl $(srcdir)/bashtest.sh \
+	       $(srcdir)/zshtest.zsh
+
 # Let automake know what we need.
-EXTRA_DIST = $(PROG_STUFF) $(DIST_STUFF) $(IMAGES)
+EXTRA_DIST = $(PROG_STUFF) $(DIST_STUFF) $(IMAGES) $(DEBUGGER_TEST_FILES)
 
 # Make sure all this is built before DDD.
 ddd.$(OBJEXT): $(PROG_STUFF)

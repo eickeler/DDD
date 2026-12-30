@@ -872,6 +872,12 @@ string SourceCode::get_source_name(string filename)
         break;
 
     case BASH:
+        // bashdb resolves relative file names against its working
+        // directory, not against the loaded scripts, so a base name
+        // only works if the script is in the current directory.
+        source = full_path(filename);
+        break;
+
     case MAKE:
     case PERL:
         if (app_data.use_source_path)

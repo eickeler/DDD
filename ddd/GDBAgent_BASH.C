@@ -42,6 +42,11 @@ GDBAgent_BASH::GDBAgent_BASH (XtAppContext app_context,
     GDBAgent (app_context, gdb_call, BASH)
 {
     _title = "Bash";
+    // bashdb's `display' evaluates its argument as a string (`display x'
+    // shows "x", not $x), numbers displays from 0, and prints
+    // `N: NAME = VALUE' lines that DDD cannot match.  Like for Perl and
+    // make, keep its own displays and fetches values with `x'.
+    _has_display_command = false;
     _has_jump_command = false;
     _has_regs_command = false;
     _has_named_values = false;

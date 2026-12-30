@@ -5357,10 +5357,14 @@ void SourceView::process_frame(string& frame_output)
 
         switch (gdb->type())
         {
-        case BASH:
         case GDB:
+            frame_nr = frame_output.after(0);       // `#1  0x... in ...'
+            break;
+
+        case BASH:
         case MAKE:
-            frame_nr = frame_output.after(0);
+            // `->1 in file ...': skip the frame marker
+            frame_nr = frame_output.from(rxint);
             break;
 
         case PERL:

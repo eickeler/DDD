@@ -706,6 +706,24 @@ void send_gdb_command(string cmd,
     command_was_cancelled = false;
     bool next_input_goes_to_debuggee = false;
 
+    // WORKAROUND for a bashdb bug (bashdb 5.3-1.2.0 and earlier):
+    // started as `bash --debugger SCRIPT', bashdb's `run' (alias
+    // `restart') re-executes `bash SCRIPT' without `--debugger', so the
+    // script runs to its end outside the debugger and the session is
+    // lost.  Fix in bashdb `command/run.sh', `_Dbg_do_run':
+    //   local exec_cmd_prefix="$BASH --debugger $_Dbg_orig_0"
+    // Until then, put `--debugger' in front of the restart command
+    // ourselves.  The guard makes this a no-op with a fixed bashdb
+    // (`_Dbg_do_run' then mentions `--debugger') and when bashdb was
+    // started as `bashdb SCRIPT' (`_Dbg_script' set).
+    // TODO: remove once a fixed bashdb release is common.
+    if (gdb->type() == BASH && (is_run_cmd(cmd) || cmd == "restart" || cmd.contains("restart ", 0)))
+    {
+        gdb_question("eval (( _Dbg_script )) "
+                     "|| [[ \"$(declare -f _Dbg_do_run)\" == *--debugger* ]] "
+                     "|| _Dbg_orig_0=\"--debugger $_Dbg_orig_0\"");
+    }
+
     // LEAK: Check whether EXTRA_DATA is always deleted
     ExtraData *extra_data = new ExtraData;
     extra_data->command       = cmd;
@@ -1323,6 +1341,8 @@ void send_gdb_command(string cmd,
 	    cmds.push_back("L");
 	if (extra_data->refresh_where)
 	    cmds.push_back(gdb->where_command());
+	if (extra_data->refresh_frame)
+	    cmds.push_back(gdb->frame_command());
 	if (extra_data->refresh_data)
 	    extra_data->n_refresh_data = 
 		data_disp->add_refresh_data_commands(cmds);
@@ -1340,6 +1360,8 @@ void send_gdb_command(string cmd,
 	    cmds.push_back("info break");
 	if (extra_data->refresh_where)
 	    cmds.push_back(gdb->where_command());
+	if (extra_data->refresh_frame)
+	    cmds.push_back(gdb->frame_command());
 	if (extra_data->refresh_data)
 	    extra_data->n_refresh_data = 
 		data_disp->add_refresh_data_commands(cmds);

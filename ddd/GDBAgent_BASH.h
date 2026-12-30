@@ -40,6 +40,11 @@ public:
     string pwd_command() const override;
     string watch_command(const string&, WatchMode) const override;
     string kill_command() const override { return "quit"; }
+    // bashdb's `frame' without argument means `frame 1', not "show the
+    // current frame"; `up 0' reports the current frame without moving.
+    string frame_command() const override { return "up 0"; }
+    string frame_command(int num) const override
+        { return string("frame ") + std::to_string(num).c_str(); }
     string echo_command(const string& text) const override;
     string enable_command(string bp = "") const override;
     string disable_command(string bp = "") const override;
