@@ -80,6 +80,19 @@ void PosBuffer::filter_line(string& answer) const
     } while (pos > 0);
 }
 
+// True if POS looks like a source position `FILE:LINE'.
+static bool is_file_line(string pos)
+{
+    strip_space(pos);
+    int colon = pos.index(':', -1);
+    if (colon <= 0 || colon == int(pos.length()) - 1)
+	return false;
+    for (int i = colon + 1; i < int(pos.length()); i++)
+	if (!isdigit((unsigned char)pos[i]))
+	    return false;
+    return true;
+}
+
 // Return true iff ANSWER has a line beginning with PREFIX
 static bool has_prefix(const string& answer, const string& prefix)
 {
@@ -566,7 +579,7 @@ void PosBuffer::filter_gdb(string& answer)
 	    {
 		// This is `at ADDRESS' (GDB output)
 	    }
-	    else if (file.contains(":") && !file.contains(": "))
+	    else if (is_file_line(file))
 	    {
 		pos_buffer = file;
 		already_read = PosComplete;
