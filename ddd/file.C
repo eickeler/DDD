@@ -296,6 +296,42 @@ void process_cd(const string& pwd)
 
 static const char *delay_message = "Filtering files";
 
+// In relative path mode, the lists of the file selection box FS
+// show names relative to the directory DIR (which ends in `/').
+// Return the list item for PATH.
+static string fs_list_item(Widget fs, const string& dir, const string& path)
+{
+    unsigned char path_mode = XmPATH_MODE_FULL;
+    XtVaGetValues(fs, XmNpathMode, &path_mode, XtPointer(0));
+
+    if (path_mode == XmPATH_MODE_RELATIVE && !dir.empty() && path.length() > dir.length() && path.contains(dir, 0))
+	return path.from(int(dir.length()));
+    return path;
+}
+
+// Quote PATTERN for the shell, leaving only the glob characters `*', `?', `[', and `]' unquoted
+static string glob_quote(const string& pattern)
+{
+    string quoted;
+    string literal;
+    for (int i = 0; i < int(pattern.length()); i++)
+    {
+	char c = pattern[i];
+	if (c == '*' || c == '?' || c == '[' || c == ']')
+	{
+	    if (!literal.empty())
+		quoted += sh_quote(literal);
+	    literal = "";
+	    quoted += c;
+	}
+	else
+	    literal += c;
+    }
+    if (!literal.empty())
+	quoted += sh_quote(literal);
+    return quoted;
+}
+
 // Search for remote files and directories, using the command CMD
 static void searchRemote(Widget fs,
 			 XmFileSelectionBoxCallbackStruct *cbs,
@@ -304,36 +340,40 @@ static void searchRemote(Widget fs,
 {
     StatusDelay delay(delay_message);
 
-    int nitems = 0;
-    int size = 256;
-    XmStringTable items = 
-	XmStringTable(XtMalloc(size * sizeof(XmString)));
-
-    String mask;
-    if (!XmStringGetLtoR(cbs->mask, MSTRING_DEFAULT_CHARSET, &mask))
+    String xmask;
+    if (!XmStringGetLtoR(cbs->mask, MSTRING_DEFAULT_CHARSET, &xmask))
     {
 	delay.outcome = "failed";
 	return;
     }
-    String dir;
-    if (!XmStringGetLtoR(cbs->dir, MSTRING_DEFAULT_CHARSET, &dir))
+    string mask = xmask;
+    XtFree(xmask);
+
+    String xdir;
+    if (!XmStringGetLtoR(cbs->dir, MSTRING_DEFAULT_CHARSET, &xdir))
     {
 	delay.outcome = "failed";
 	return;
     }
+    string dir = xdir;
+    XtFree(xdir);
 
+    std::vector<string> names;
     if (search_dirs)
     {
-	string extra_dir = string(dir) + ".";
-	items[nitems++] = 
-	    XmStringCreateLtoR(XMST(extra_dir.chars()), MSTRING_DEFAULT_CHARSET);
-	extra_dir = string(dir) + "..";
-	items[nitems++] = 
-	    XmStringCreateLtoR(XMST(extra_dir.chars()), MSTRING_DEFAULT_CHARSET);
+	names.push_back(dir + ".");
+	names.push_back(dir + "..");
     }
 
+    // Quote the directory. It may contain spaces.
+    string quoted_mask;
+    if (mask.contains('/'))
+	quoted_mask = sh_quote(mask.through('/', -1)) + glob_quote(mask.after('/', -1));
+    else
+	quoted_mask = glob_quote(mask);
+
     string command = cmd;
-    command.gsub("@MASK@", mask);
+    command.gsub("@MASK@", quoted_mask);
     command = sh_command(command);
 
     Agent search(command);
@@ -352,15 +392,13 @@ static void searchRemote(Widget fs,
 	if (buf[0] && buf[strlen(buf) - 1] == '\n')
 	    buf[strlen(buf) - 1] = '\0';
 
-	if (nitems >= size)
-	{
-	    size += 256;
-	    items = XmStringTable(XtRealloc((char *)items,
-					    size * sizeof(XmString)));
-	}
-	    
-	items[nitems++] = XmStringCreateLtoR(buf, MSTRING_DEFAULT_CHARSET);
+	// If nothing matches, the shell passes the mask unchanged
+	if (buf == mask)
+	    continue;
 
+	names.push_back(buf);
+
+	int nitems = int(names.size());
 	if (nitems == 1 || nitems % 10 == 0)
 	{
 	    std::ostringstream status;
@@ -369,6 +407,24 @@ static void searchRemote(Widget fs,
 	    string s(status);
 	    set_status(s, true);
 	}
+    }
+
+    // Report errors, such as a failed connection, in the status line
+    FILE *errfp = search.errorfp();
+    if (errfp != 0 && fgets(buf, sizeof(buf), errfp))
+    {
+	string error = buf;
+	strip_space(error);
+	if (!error.empty())
+	    delay.outcome = error;
+    }
+
+    int nitems = int(names.size());
+    XmStringTable items = XmStringTable(XtMalloc((nitems + 1) * sizeof(XmString)));
+    for (int i = 0; i < nitems; i++)
+    {
+	string item = fs_list_item(fs, dir, names[i]);
+	items[i] = XmStringCreateLtoR(XMST(item.chars()), MSTRING_DEFAULT_CHARSET);
     }
 
     if (search_dirs)
@@ -380,33 +436,38 @@ static void searchRemote(Widget fs,
 		      XmNlistUpdated,      True,
 		      XtPointer(0));
     }
+    else if (nitems > 0)
+    {
+	XtVaSetValues(fs,
+		      XmNfileListItems,     items,
+		      XmNfileListItemCount, nitems,
+		      XmNdirSpec,           items[0],
+		      XmNlistUpdated,       True,
+		      XtPointer(0));
+    }
     else
     {
-	if (nitems > 0)
-	{
-	    XtVaSetValues(fs,
-			  XmNfileListItems,     items,
-			  XmNfileListItemCount, nitems,
-			  XmNdirSpec,           items[0],
-			  XmNlistUpdated,       True,
-			  XtPointer(0));
-	}
-	else
-	{
-	    XtVaSetValues(fs,
-			  XmNfileListItems,     0,
-			  XmNfileListItemCount, 0,
-			  XmNlistUpdated,       True,
-			  XtPointer(0));
-	}
+	XtVaSetValues(fs,
+		      XmNfileListItems,     0,
+		      XmNfileListItemCount, 0,
+		      XmNlistUpdated,       True,
+		      XtPointer(0));
     }
+
+    // The file selection box has copied the items
+    freeXmStringTable(items, nitems);
 }
 
 
 static void searchRemoteExecFiles(Widget fs,
 				  XmFileSelectionBoxCallbackStruct *cbs)
 {
-    searchRemote(fs, cbs, app_data.list_exec_command, false);
+    // Bash, Perl, and Make debug scripts and makefiles, which are
+    // text files; `listExecCommand' would omit them
+    if (gdb->type() == GDB)
+	searchRemote(fs, cbs, app_data.list_exec_command, false);
+    else
+	searchRemote(fs, cbs, app_data.list_source_command, false);
 }
 
 static void searchRemoteCoreFiles(Widget fs,
@@ -432,18 +493,28 @@ static void searchLocal(Widget fs,
 			XmFileSelectionBoxCallbackStruct *cbs,
 			bool is_okay(const string& file_name))
 {
-    String mask;
-    if (!XmStringGetLtoR(cbs->mask, MSTRING_DEFAULT_CHARSET, &mask))
+    String xmask;
+    if (!XmStringGetLtoR(cbs->mask, MSTRING_DEFAULT_CHARSET, &xmask))
 	return;
+    string mask = xmask;
+    XtFree(xmask);
 
-    char **files = glob_filename(mask);
+    string dir;
+    String xdir;
+    if (XmStringGetLtoR(cbs->dir, MSTRING_DEFAULT_CHARSET, &xdir))
+    {
+	dir = xdir;
+	XtFree(xdir);
+    }
+
+    char **files = glob_filename(mask.chars());
     if (files == (char **)0)
     {
 	std::cerr << mask << ": glob failed\n";
     }
     else if (files == (char **)-1)
     {
-	post_error(string(mask) + ": " + strerror(errno));
+	post_error(mask + ": " + strerror(errno));
     }
     else
     {
@@ -462,8 +533,11 @@ static void searchLocal(Widget fs,
 	for (i = 0; files[i] != 0; i++)
 	{
 	    if (is_okay(files[i]))
-		items[nitems++] = XmStringCreateLtoR(files[i], 
+	    {
+		string item = fs_list_item(fs, dir, files[i]);
+		items[nitems++] = XmStringCreateLtoR(XMST(item.chars()),
 						     MSTRING_DEFAULT_CHARSET);
+	    }
 	    free(files[i]);
 
 	    int percent     = (i * 100) / count;
