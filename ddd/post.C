@@ -43,6 +43,7 @@ char post_rcsid[] =
 #include "cmdtty.h"
 #include "ddd.h"
 #include "exit.h"
+#include "gdbinit.h"
 #include "x11/findParent.h"
 #include "session.h"
 #include "string-fun.h"
@@ -266,8 +267,13 @@ Widget post_gdb_died(string reason, int state, Widget w)
     else
     {
 	arg = 0;
-	MString msg = rm(gdb->title() + " could not be started.");
-	XtSetArg(args[arg], XmNmessageString, msg.xmstring()); arg++;
+        MString msg;
+        if (!missing_program_file.empty())
+            msg = rm(missing_program_file + ": No such file.");
+        else
+            msg = rm(gdb->title() + " could not be started.");
+
+        XtSetArg(args[arg], XmNmessageString, msg.xmstring()); arg++;
 	dialog = verify(XmCreateErrorDialog(shell, 
 					    XMST("no_debugger_dialog"), 
 					    args, arg));

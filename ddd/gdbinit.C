@@ -247,6 +247,8 @@ static bool have_cmd(const string& cmd)
 }
 
 
+string missing_program_file = "";
+
 // Return an appropriate debugger type from ARGC/ARGV.
 // Set ARG if debugger type could be deduced from an argument.
 DebuggerInfo::DebuggerInfo(int argc, const char * const argv[])
@@ -380,7 +382,27 @@ DebuggerInfo::DebuggerInfo(int argc, const char * const argv[])
 	}
     }
 
-    // 7. Use fallback.
+    // 7. Use fallback.  Remember a program argument that does not
+    // exist, so that we can name it if the debugger fails to start.
+
+    for (i = 1; i < argc; i++)
+    {
+	const char *a = argv[i];
+	if (a[0] == '\0' || a[0] == '-')
+	    continue;		// Option
+
+	const char *p = a;
+	while (isdigit((unsigned char)*p))
+	    p++;
+	if (*p == '\0')
+	    continue;		// Process ID
+
+	if (access(a, F_OK) != 0)
+	{
+	    missing_program_file = a;
+	    break;
+	}
+    }
 
     arg = "";
 

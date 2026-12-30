@@ -41,6 +41,7 @@ GDBAgent_MAKE::GDBAgent_MAKE (XtAppContext app_context,
 	      const string& gdb_call):
     GDBAgent (app_context, gdb_call, MAKE)
 {
+    _title = "Make";
     _has_display_command = false;
     _has_clear_command = false;
     _has_jump_command = false;

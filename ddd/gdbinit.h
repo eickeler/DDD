@@ -48,6 +48,10 @@ struct DebuggerInfo {
     DebuggerInfo(int argc, const char * const argv[]);
 };
 
+// A non-existing debugee, if DebuggerInfo had to fall back
+// to the debugger from the preferences; empty otherwise
+extern string missing_program_file;
+
 // Determine debugger type from given DEBUGGER_NAME
 extern bool get_debugger_type(const string& debugger_name, DebuggerType& type);
 
