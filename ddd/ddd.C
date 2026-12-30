@@ -2311,6 +2311,14 @@ ddd_exit_t pre_main_loop(int argc, char *argv[])
         get_debugger_type(gdb_name, debugger_type);
     }
 
+    if (debugger_type == DEBUGGER_INVALID
+        && ((app_data.debugger_rhost && app_data.debugger_rhost[0] != '\0')
+            || (app_data.debugger_host && app_data.debugger_host[0] != '\0')))
+    {
+        // use GDB as default for remote debugging
+        debugger_type = GDB;
+    }
+
     if (debugger_type == DEBUGGER_INVALID && !app_data.auto_debugger)
     {
         // Use debugger from args or app_defaults
