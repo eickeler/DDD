@@ -96,7 +96,6 @@ case "$UNCOMPRESS" in
 *zip*)        UNCOMPRESS="$UNCOMPRESS -c";;
 *uncompress*) UNCOMPRESS="$UNCOMPRESS -c";;
 esac
-AC_PATH_PROGS(RSH, remsh rsh on)
 AC_CHECK_PROGS(LPR, lp lpr)
 if test "$LPR" = "lpr"; then
 PRINT_COMMAND="lpr"

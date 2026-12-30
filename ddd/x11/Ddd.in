@@ -249,13 +249,12 @@
 @Ddd@*contInterruptDelay: 200
 
 
-! The `rsh' command to invoke tty-based commands on other hosts.
-! On some systems, this is called `remsh'; on others, `on'.
-! You may want to consult your system documentation for details.
-@Ddd@*rshCommand: @RSH@
+! The `ssh' command to invoke commands on other hosts.
+! @DDD@ adds `-X' and connection sharing options unless given here.
+@Ddd@*rshCommand: ssh
 
 
-! If `rsh' is used without commands, using the `--rhost' option,
+! If `ssh' is used without commands, using the `--rhost' option,
 ! the remote environment may need to be set up for @DDD@.  Especially, 
 ! echoing must be disabled; mapping of NL to CR/NL is harmful as well.
 ! The following commands are always issued first in the remote

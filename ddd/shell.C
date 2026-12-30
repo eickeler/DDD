@@ -99,7 +99,7 @@ string _sh_command(string command, bool force_local,
 	return "/bin/sh -c " + sh_quote(command);
     }
 
-    string rsh = app_data.rsh_command;
+    string rsh = app_data.ssh_command;
     const string login = app_data.debugger_host_login;
     if (!login.empty())
 	rsh += " -l " + login;

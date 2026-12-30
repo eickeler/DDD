@@ -172,8 +172,8 @@
 #define XtCDebuggerHostLogin     "DebuggerHostLogin"
 #define XtNrHostInitCommands     "rHostInitCommands"
 #define XtCRHostInitCommands     "RHostInitCommands"
-#define XtNrshCommand            "rshCommand"
-#define XtCRshCommand            "RshCommand"
+#define XtNsshCommand            "rshCommand"
+#define XtCSshCommand            "RshCommand"
 #define XtNfilterFiles           "filterFiles"
 #define XtCFilterFiles           "FilterFiles"
 #define XtNlistExecCommand       "listExecCommand"
@@ -450,7 +450,7 @@ struct AppData {
     const _XtString    debugger_rhost;
     const _XtString    debugger_host_login;
     const _XtString    rhost_init_commands;
-    const _XtString    rsh_command;
+    const _XtString    ssh_command;
     Boolean   filter_files;
     const _XtString    list_exec_command;
     const _XtString    list_source_command;

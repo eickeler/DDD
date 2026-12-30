@@ -2671,11 +2671,9 @@ the @env{DISPLAY} environment variable to @var{display}.
 @cindex Remote debugger
 @cindex Debugger, on remote host
 
-@cmindex remsh
-@cmindex rsh
+@cmindex ssh
 In order to run the inferior debugger on a remote host, you need
-@samp{remsh} (called @samp{rsh} on BSD systems) access on the remote
-host.
+@command{ssh} access to the remote host.
 
 To run the debugger on a remote host @var{hostname}, invoke @DDD{} as
 @example
@@ -2723,9 +2721,9 @@ the remote host.
 
 @item
 To run the remote program, @DDD{} invokes an @samp{xterm} terminal
-emulator on the remote host, giving your current @samp{DISPLAY}
-environment variable as address.  If the remote host cannot invoke
-@samp{xterm}, or does not have access to your X display, start
+emulator on the remote host.  With @command{ssh}, @DDD{} requests X11
+forwarding (@option{-X}) for this terminal.  If the remote host cannot
+invoke @samp{xterm}, or does not have access to your X display, start
 @DDD{} with the @option{--no-exec-window} option.  The program
 input/output will then go through the @DDD{} debugger console.
 
@@ -2757,13 +2755,16 @@ files must be run remotely.  This is controlled by the following
 resources (@pxref{Customizing}):
 
 @defvr Resource rshCommand (class RshCommand)
-The remote shell command to invoke @TTY{}-based commands on
-remote hosts.  Usually, @command{remsh}, @command{rsh}, @command{ssh},
-or @command{on}.
-@pindex remsh
-@pindex rsh
+The @command{ssh} command to invoke commands on remote hosts.
+Default is @samp{ssh}.  (The name is kept from
+times when @command{rsh} was used.)  Add options here, for instance @samp{ssh -p
+2222}; for more complex setups, use @file{~/.ssh/config}.
 @pindex ssh
-@pindex on
+
+@cindex X11 forwarding, ssh
+For commands that open windows, such as the execution window, @DDD{}
+passes @samp{-X} unless @samp{rshCommand} already contains @samp{-X},
+@samp{-Y}, or @samp{-x}.
 @end defvr
 
 @defvr Resource listCoreCommand (class listCoreCommand)

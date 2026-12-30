@@ -35,6 +35,7 @@ char gdbinit_rcsid[] =
 #include <iostream>
 #include <fstream>
 #include <ctype.h>
+#include <unistd.h>
 
 #include "assert.h"
 #include "base/basename.h"
@@ -127,7 +128,7 @@ GDBAgent *new_gdb(DebuggerType type,
     }
     else
     {
-	// Use interactive rsh
+	// Use interactive ssh
 	gdb = GDBAgent::Create (app_context, sh_command(), type);
 	gdb_call = 
 	    "exec " + _sh_command("exec " + gdb_call, true, true) + "\n";

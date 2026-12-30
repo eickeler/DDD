@@ -761,13 +761,13 @@ XtResource ddd_resources[] = {
     },
 
     {
-        XTRESSTR(XtNrshCommand),
-        XTRESSTR(XtCRshCommand),
+        XTRESSTR(XtNsshCommand),
+        XTRESSTR(XtCSshCommand),
         XtRString,
         sizeof(String),
-        XtOffsetOf(AppData, rsh_command),
+        XtOffsetOf(AppData, ssh_command),
         XtRString,
-        XtPointer("rsh")
+        XtPointer("ssh")
     },
 
     {
