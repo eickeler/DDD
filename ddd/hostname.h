@@ -1,5 +1,5 @@
 // $Id$ -*- C++ -*-
-// Return `official' name of host
+// Return name of local host
 
 // Copyright (C) 1995 Technische Universitaet Braunschweig, Germany.
 // Written by Andreas Zeller <zeller@gnu.org>.
@@ -30,9 +30,6 @@
 
 // Return name of current host
 extern const char *hostname();
-
-// Return ``official'' network name of HOST (none: current host)
-extern const char *fullhostname(const char *host = 0);
 
 #endif // _hostname_h
 // DON'T ADD ANYTHING BEHIND THIS #endif

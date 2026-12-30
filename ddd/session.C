@@ -365,7 +365,7 @@ bool lock_session_dir(Display *display,
 		    info.username = itostring(info.uid);
 		}
 
-		if (info.hostname != fullhostname())
+		if (info.hostname != hostname())
 		    return false;	// Process running on remote host
 
 		if (info.pid > 0 && kill(info.pid, 0) == 0)
@@ -385,7 +385,7 @@ bool lock_session_dir(Display *display,
 
 	std::ofstream os(lock_file.chars());
 	os << DDD_NAME "-" DDD_VERSION
-	   << " " << fullhostname()
+	   << " " << hostname()
 	   << " " << getpid()
 	   << " " << XDisplayString(display)
 	   << " " << getuid()
@@ -410,7 +410,7 @@ bool unlock_session_dir(const string& session)
 	   >> info.hostname
 	   >> info.pid;
 
-	if (info.hostname == fullhostname() && info.pid == getpid())
+	if (info.hostname == hostname() && info.pid == getpid())
 	{
 	    // It's ours -- remove it
 	    is.close();

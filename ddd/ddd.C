@@ -2471,7 +2471,7 @@ ddd_exit_t pre_main_loop(int argc, char *argv[])
         // A minimal warning.
         messages << "Another " DDD_NAME " is running (pid "
                  << lock_info.pid;
-        if (lock_info.hostname != fullhostname())
+        if (lock_info.hostname != hostname())
             messages << ", host " << cook(lock_info.hostname);
         if (lock_info.display != XDisplayString(XtDisplay(toplevel)))
             messages << ", display " << cook(lock_info.display);
@@ -3505,7 +3505,7 @@ static bool lock_ddd(Widget parent, LockInfo& info)
     if (!app_data.warn_if_locked)
         return false;
 
-    bool on_local_host = (info.hostname == fullhostname());
+    bool on_local_host = (info.hostname == hostname());
 
     string lock_file = session_lock_file(DEFAULT_SESSION);
     

@@ -1,5 +1,5 @@
 // $Id$ -*- C++ -*-
-// Return `official' name of host
+// Return name of local host
 
 // Copyright (C) 1995 Technische Universitaet Braunschweig, Germany.
 // Written by Andreas Zeller <zeller@gnu.org>.
@@ -62,24 +62,6 @@ extern "C" {
 #endif
 #endif // HAVE_UNAME
 
-
-// Get host aliases.
-#if HAVE_GETHOSTBYNAME && HAVE_NETDB_H
-
-#if HAVE_SYS_TYPES_H
-#include <sys/types.h>
-#endif
-#if HAVE_SYS_SOCKET_H
-#include <sys/socket.h>
-#endif
-
-#include <netdb.h>
-
-#ifndef AF_INET
-#define AF_INET 2		// internetwork: UDP, TCP, etc.
-#endif
-
-#endif // HAVE_GETHOSTBYNAME && HAVE_NETDB_H
 }
 
 #include <sys/param.h>
@@ -120,7 +102,6 @@ const char *hostname()
 	    buffer[0] = '\0';
 	    (void)! fscanf(fp, "%s", buffer);
 	}
-	pclose(fp);
     }
 
     if (okay)
@@ -131,75 +112,3 @@ const char *hostname()
     return name;
 }
 
-// Return the number of '.' in STR
-inline int dots(const char *str)
-{
-    int dots = 0;
-    while (*str != '\0')
-	if (*str++ == '.')
-	    dots++;
-
-    return dots;
-}
-
-// Return most qualified name for the current host
-static const char *_fullhostname(const char *most_qualified_host)
-{
-    // Try local name
-    if (most_qualified_host == 0)
-	most_qualified_host = hostname();
-
-#if HAVE_GETHOSTBYNAME
-    struct hostent *h = gethostbyname(most_qualified_host);
-    if (h)
-    {
-	// Try official name
-	if (dots(h->h_name) > dots(most_qualified_host))
-	    most_qualified_host = (char *)h->h_name;
-
-	// Try aliases
-	for (int i = 0; h->h_aliases[i] != 0; i++)
-	    if (dots(h->h_aliases[i]) > dots(most_qualified_host))
-		most_qualified_host = h->h_aliases[i];
-
-	if (dots(most_qualified_host) == 0)
-	{
-	    // Unqualified host - try network addresses
-	    if (h->h_addrtype == AF_INET)
-	    {
-		for (int j = 0; h->h_addr_list[j] != 0; j++)
-		{
-		    static char num_host[128];
-		    num_host[0] = '\0';
-		    for (int i = 0; i < (int)h->h_length; i++)
-			sprintf(num_host + strlen(num_host), i ? ".%d" : "%d",
-				int((unsigned char)(h->h_addr_list[j][i])));
-
-		    if (dots(num_host) > dots(most_qualified_host))
-			most_qualified_host = num_host;
-		}
-	    }
-	}
-    }
-#endif
-
-    // Return most qualified host name
-    return most_qualified_host;
-}
-
-
-// Return and cache a fully qualified name for the current host
-const char *fullhostname(const char *host)
-{
-    // Buffer for local host name
-    static char *name = 0;
-
-    if (name && host == 0)
-	return name;
-
-    const char *n = _fullhostname(host);
-    if (host == 0)
-	return name = strcpy(new char[strlen(n) + 1], n);
-    else
-	return n;
-}
