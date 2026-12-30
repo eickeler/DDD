@@ -32,9 +32,8 @@ char shell_rcsid[] =
 
 #include "ddd.h"
 #include "AppData.h"
-#include "hostname.h"
-#include "windows.h"
 #include "environ.h"
+#include "session.h"
 
 #include <stdlib.h>
 #include <iostream>
@@ -58,48 +57,34 @@ string sh_quote(string s)
 }
 
 string _sh_command(string command, bool force_local, 
-		   bool force_display_settings)
+		   bool force_display_settings, bool forward_x11)
 {
-    // Fetch display settings
-    string display;
-    if (command_shell != 0)
-	display = XDisplayString(XtDisplay(command_shell));
-    else if (getenv("DISPLAY") != 0)
-	display = getenv("DISPLAY");
-    else
-	display = "";
-
-    // Make sure display contains host name
-    if (display.contains("unix:", 0) || display.contains(":", 0))
-    {
-	display = string(hostname()) + display.from(":");
-    }
-
-    // Make sure display contains fully qualified host name
-    if (display.contains(":") && !display.contains("::"))
-    {
-	string host = display.before(':');
-	display = string(fullhostname(host.chars())) + display.from(":");
-    }
-
-    string settings = "";
-    if (!display.empty())
-    {
-	settings += 
-	    "DISPLAY=${DISPLAY-" + sh_quote(display) + "}; export DISPLAY; ";
-    }
-    settings += set_environment_command();
-
     if (force_local || !remote_gdb())
     {
 	if (command.empty())
 	    return "";
 	if (force_display_settings)
-	    command = settings + command;
+	    command = set_environment_command() + command;
 	return "/bin/sh -c " + sh_quote(command);
     }
 
     string rsh = app_data.ssh_command;
+    string settings = set_environment_command();
+
+    // forward X11
+    if (forward_x11 && !rsh.contains(" -X") && !rsh.contains(" -Y") && !rsh.contains(" -x"))
+	rsh += " -X";
+
+    // reuse SSH connection
+    // A Unix socket path has at most 107 characters;
+    // ssh expands %C to 40 and adds a 17-character temporary suffix.
+    if (!rsh.contains("Control"))
+    {
+	string dir = session_state_dir();
+	if (dir.length() + 5 + 40 + 17 <= 107)
+	    rsh += " -o ControlMaster=auto -o ControlPersist=60 -o ControlPath=" + sh_quote(dir + "/ssh-%C");
+    }
+
     const string login = app_data.debugger_host_login;
     if (!login.empty())
 	rsh += " -l " + login;
@@ -112,9 +97,9 @@ string _sh_command(string command, bool force_local,
     return rsh;
 }
 
-string sh_command(const string& command, bool force_local)
+string sh_command(const string& command, bool force_local, bool forward_x11)
 {
-    string ret = _sh_command(command, force_local);
+    string ret = _sh_command(command, force_local, false, forward_x11);
     dddlog << "+  " << ret << "\n";
     dddlog.flush();
     return ret;

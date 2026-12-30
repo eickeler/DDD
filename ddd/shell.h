@@ -34,8 +34,14 @@
 extern bool remote_gdb();
 extern string _sh_command(string command = "", 
 			  bool force_local = false,
-			  bool force_display_settings = false);
-extern string sh_command(const string& command = "", bool force_local = false);
+			  bool force_display_settings = false,
+			  bool forward_x11 = false);
+
+// Return a shell command running COMMAND (on the remote host, if any).
+// If FORWARD_X11 is set, COMMAND may open windows on our display
+// (with ssh, this requests X11 forwarding).
+extern string sh_command(const string& command = "", bool force_local = false,
+			 bool forward_x11 = false);
 extern string sh_quote(string s);
 
 // Host management
