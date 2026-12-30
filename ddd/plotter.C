@@ -42,6 +42,7 @@ char plotter_rcsid[] =
 #include "filetype.h"
 #include "fonts.h"
 #include "post.h"
+#include "shell.h"
 #include "print.h"
 #include "regexps.h"
 #include "simpleMenu.h"
@@ -693,6 +694,14 @@ void clear_plot_window_cache()
 // Create a new plot window
 PlotAgent *new_plotter(const string& name, DispValue *source)
 {
+    // The plot data is exchanged through local temporary files,
+    // which a remote debugger cannot write
+    if (remote_gdb())
+    {
+        post_error("Plotting is not available when the debugger runs on a remote host.");
+        return 0;
+    }
+
     // Create shell
     PlotWindowInfo *plot = new_decoration(name);
     if (plot == 0)

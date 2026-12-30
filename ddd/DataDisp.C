@@ -102,6 +102,7 @@ char DataDisp_rcsid[] =
 #include "logo.h"
 #include "mydialogs.h"
 #include "post.h"
+#include "shell.h"
 #include "regexps.h"
 #include "resolveP.h"
 #include "session.h"
@@ -2623,7 +2624,8 @@ void DataDisp::RefreshArgsCB(XtPointer, XtIntervalId *timer_id)
     bool can_delete_arg = ((count.selected == 0 && arg_is_displayed) || 
 			   record_ok || 
 			   count.selected > 0);
-    set_sensitive(graph_cmd_area[CmdItms::Plot].widget, plot_ok);
+    // Plots need local files
+    set_sensitive(graph_cmd_area[CmdItms::Plot].widget, plot_ok && !remote_gdb());
     set_sensitive(plot_menu[PlotItms::History].widget, can_delete_arg);
 
     // Rotate
