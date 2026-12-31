@@ -652,7 +652,7 @@ void PosBuffer::filter_gdb(string& answer)
 	    // Try to construct position from `at FILE:POS' (vxworks)
 	    string file = answer.after(" at ");
 	    file = file.before('\n');
-	    if (!file.empty())
+	    if (is_file_line(file))
 	    {
 		pos_buffer = file;
 		already_read = PosComplete;

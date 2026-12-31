@@ -117,7 +117,6 @@ TEMPLATE_SRC = \
 	template/Assoc.h      \
 	template/IntIntAA.h   \
 	template/Map.h        \
-	template/StatArray.h  \
 	template/StringSA.h   \
 	template/VoidArray.h
 
