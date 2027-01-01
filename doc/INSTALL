@@ -129,7 +129,7 @@ Configuring DDD from the repository
 If you have downloaded a tarball of DDD sources, skip this section.
 
 To download DDD sources from the Savannah repository, you will
-need to install the Subversion source management system if it is 
+need to install the Git version control system if it is
 not already installed on your system.
 
 DDD sources can be obtained from the FSF GNU Savannah website:
@@ -150,7 +150,7 @@ Update configure for building DDD:
 
 Verify that you have all prerequisites installed.
 
-  $ /etc/prereq --maint
+  $ etc/prereq --maint
 
 If this prerequiste check indicates that you are missing required
 libraries, install them using your package manager and repeat.

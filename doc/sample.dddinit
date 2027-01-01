@@ -224,9 +224,6 @@
 ! Ddd*graph_edit.background: tomato3
 ! Ddd*graph_edit.foreground: papayawhip
 ! Ddd*graph_edit.shadowColor: yellow
-! Ddd*graph_edit_panner.background: tomato3
-! Ddd*graph_edit_panner.foreground: papayawhip
-! Ddd*graph_edit_panner.shadowColor: yellow
 ! Ddd*vslDefs:\
 ! #pragma replace display_color\n\
 ! #pragma replace title_color\n\
