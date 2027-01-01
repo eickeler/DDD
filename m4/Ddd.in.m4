@@ -255,11 +255,10 @@ Ddd*contInterruptDelay: 200
 Ddd*rshCommand: ssh
 
 
-! If `ssh' is used without commands, using the `--rhost' option,
-! the remote environment may need to be set up for DDD.  Especially, 
-! echoing must be disabled; mapping of NL to CR/NL is harmful as well.
-! The following commands are always issued first in the remote
-! interactive shell.
+! With the `--rhost' option, the debugger runs with a terminal on
+! the remote host (`ssh -t').  This terminal must not echo, and
+! mapping of NL to CR/NL is harmful as well.  The following commands
+! are issued on the remote host before the debugger starts.
 Ddd*rHostInitCommands: stty -echo -onlcr
 
 

@@ -2710,14 +2710,10 @@ debugging a running program.
 The remote debugger is started non-interactively.  If you do not get a prompt
 from the remote
 debugger, use the @option{--rhost} option instead of @option{--host}.  This
-will invoke the remote debugger via an interactive shell on the remote
-host, which may lead to better results.
-
-Note: using @option{--rhost}, @DDD{} invokes the inferior debugger as
-soon as a shell prompt appears.  The first output on the remote host
-ending in a space character or @samp{>} and not followed by a newline is
-assumed to be a shell prompt.  If necessary, adjust your shell prompt on
-the remote host.
+will invoke the remote debuggerwith a terminal on the remote host (@samp{ssh -t}), 
+which some debuggers, such as @command{bashdb}, require.   Before starting the debugger,
+@DDD{} issues the commands in the @samp{rHostInitCommands} resource on
+the remote host (default: @samp{stty -echo -onlcr}).
 
 @item
 To run the remote program, @DDD{} invokes an @samp{xterm} terminal

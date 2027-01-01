@@ -109,7 +109,7 @@ void show_invocation(const string& gdb_command, std::ostream& os)
 	"  --remake           Invoke remake (GNU Make) inferior debugger.",
 	"  --debugger CMD     Invoke inferior debugger as CMD.",
 	"  --host USER@HOST   Run inferior debugger on HOST.",
-	"  --rhost USER@HOST  Like --host, but use a rlogin connection.",
+	"  --rhost USER@HOST  Like --host, but with a remote terminal.",
 	"  --log              Create debugger log in ~/.ddd/log.",
 	"  --trace            Show interaction with inferior debugger"
 	" on standard error.",

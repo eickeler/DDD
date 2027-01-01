@@ -32,10 +32,12 @@
 
 // Command management
 extern bool remote_gdb();
+// Like sh_command(); if remote_tty is set, command gets a terminal
+// on the remote host.
 extern string _sh_command(string command = "", 
 			  bool force_local = false,
-			  bool force_display_settings = false,
-			  bool forward_x11 = false);
+			  bool forward_x11 = false,
+			  bool remote_tty = false);
 
 // Return a shell command running COMMAND (on the remote host, if any).
 // If FORWARD_X11 is set, COMMAND may open windows on our display

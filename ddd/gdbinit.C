@@ -46,9 +46,6 @@ char gdbinit_rcsid[] =
 #include "SourceView.h"
 #include "agent/TimeOut.h"
 
-static void InvokeGDBFromShellHP(Agent *source, void *client_data, 
-				 void *call_data);
-
 //-----------------------------------------------------------------------------
 // Create new GDB interface
 //-----------------------------------------------------------------------------
@@ -128,11 +125,14 @@ GDBAgent *new_gdb(DebuggerType type,
     }
     else
     {
-	// Use interactive ssh
-	gdb = GDBAgent::Create (app_context, sh_command(), type);
-	gdb_call = 
-	    "exec " + _sh_command("exec " + gdb_call, true, true) + "\n";
-	gdb->addHandler(Input, InvokeGDBFromShellHP, (void *)&gdb_call);
+	// Use 'ssh -t' for a terminal on the remote host
+        // bashdb needs this
+	string command = "exec " + gdb_call;
+	string init = app_data.rhost_init_commands;
+	if (!init.empty())
+	    command = init + "; " + command;
+	gdb_call = _sh_command(command, false, false, true);
+	gdb = GDBAgent::Create (app_context, gdb_call, type);
     }
 
     // Set up Agent resources
@@ -170,73 +170,6 @@ GDBAgent *new_gdb(DebuggerType type,
 
     return gdb;
 }
-
-// Show call in output window
-static void EchoTextCB(XtPointer client_data, XtIntervalId *)
-{
-    const string& gdb_call = *((const string *)client_data);
-    _gdb_out(gdb_call);
-}
-
-// Invoke GDB upon rlogin
-static void InvokeGDBFromShellHP(Agent *source, void *client_data, 
-				 void *call_data)
-{
-    DataLength *d = (DataLength *)call_data;
-
-    bool at_shell_prompt = false;
-    if (d->length >= 1 && d->data[d->length - 1] == '>')
-    {
-	// We got input ending in `>' - probably a prompt.
-	at_shell_prompt = true;
-    }
-    else if (d->length >= 2
-	     && d->data[d->length - 1] == ' '
-	     && ispunct(d->data[d->length - 2]))
-    {
-	// We got input ending in a punctuation character, followed by
-	// a single space - probably a prompt.
-	at_shell_prompt = true;
-    }
-    else
-    {
-	// (Any other prompt choices out there?  -AZ)
-    }
-
-    if (at_shell_prompt)
-    {
-	GDBAgent *gdb = ptr_cast(GDBAgent, source);
-	static bool init_sent = false;
-
-	if (!init_sent)
-	{
-	    // Send the initialization string.
-	    if (app_data.rhost_init_commands != 0 
-		&& app_data.rhost_init_commands[0] != '\0')
-	    {
-		string init = string(app_data.rhost_init_commands) + "\n";
-		gdb->write(init.chars(), init.length());
-	    }
-
-	    init_sent = true;
-	}
-	else
-	{
-	    // Invoke GDB...
-	    const string& gdb_call = *((const string *)client_data);
-	    gdb->write(gdb_call.chars(), gdb_call.length());
-
-	    // Echoing should be disabled by now.  Echo call manually...
-	    XtAppAddTimeOut(XtWidgetToApplicationContext(gdb_w), 
-			    0, EchoTextCB, (XtPointer)client_data);
-
-	    // ... and don't get called again.
-	    gdb->removeHandler(Input, InvokeGDBFromShellHP, client_data);
-	}
-    }
-}
-
-
 
 //-----------------------------------------------------------------------------
 // Guess inferior debugger type

@@ -56,15 +56,13 @@ string sh_quote(string s)
     return string('\'') + s + '\'';
 }
 
-string _sh_command(string command, bool force_local, 
-		   bool force_display_settings, bool forward_x11)
+string _sh_command(string command, bool force_local, bool forward_x11,
+		   bool remote_tty)
 {
     if (force_local || !remote_gdb())
     {
 	if (command.empty())
 	    return "";
-	if (force_display_settings)
-	    command = set_environment_command() + command;
 	return "/bin/sh -c " + sh_quote(command);
     }
 
@@ -85,6 +83,13 @@ string _sh_command(string command, bool force_local,
 	    rsh += " -o ControlMaster=auto -o ControlPersist=60 -o ControlPath=" + sh_quote(dir + "/ssh-%C");
     }
 
+    // Give COMMAND a terminal on the remote host.  `-tt' works
+    // even if our side is no terminal.  Our terminal is raw then,
+    // so `^C' reaches the remote command.  `-e none' keeps ssh
+    // from taking `~' at the start of a line for an escape.
+    if (remote_tty)
+	rsh += " -tt -e none";
+
     const string login = app_data.debugger_host_login;
     if (!login.empty())
 	rsh += " -l " + login;
@@ -99,7 +104,7 @@ string _sh_command(string command, bool force_local,
 
 string sh_command(const string& command, bool force_local, bool forward_x11)
 {
-    string ret = _sh_command(command, force_local, false, forward_x11);
+    string ret = _sh_command(command, force_local, forward_x11);
     dddlog << "+  " << ret << "\n";
     dddlog.flush();
     return ret;
