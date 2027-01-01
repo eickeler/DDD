@@ -43,6 +43,13 @@ extern void startup_exec_tty(string& command, Widget origin = 0);
 // Kill execution TTY
 extern void kill_exec_tty(bool killed = false);
 
+// True if the debugged program can run in a separate execution window:
+// not with a remote debugger host, nor with gdbserver
+extern bool exec_window_available();
+
+// Tell whether GDB is connected to a remote target (gdbserver)
+extern void set_exec_remote_target(bool connected);
+
 // Reset execution TTY (also in GDB)
 extern void reset_exec_tty();
 

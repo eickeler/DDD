@@ -3800,11 +3800,15 @@ void update_options()
 
     set_toggle(disassemble_w, app_data.disassemble);
 
+    const bool exec_window_ok = exec_window_available();
     bool separate_exec_window = 
-        app_data.separate_exec_window && gdb->has_redirection();
+        app_data.separate_exec_window && exec_window_ok;
     set_toggle(command_separate_exec_window_w, separate_exec_window);
     set_toggle(source_separate_exec_window_w,  separate_exec_window);
     set_toggle(data_separate_exec_window_w,    separate_exec_window);
+    set_sensitive(command_separate_exec_window_w, exec_window_ok);
+    set_sensitive(source_separate_exec_window_w,  exec_window_ok);
+    set_sensitive(data_separate_exec_window_w,    exec_window_ok);
 
     set_toggle(command_save_options_w,   app_data.save_options_on_exit);
     set_toggle(source_save_options_w,    app_data.save_options_on_exit);
@@ -6374,7 +6378,7 @@ static void gdbUpdateViewCB(Widget w, XtPointer client_data,
     count_mapped_menus(w, client_data, call_data);
 
     set_sensitive(view_menu[CodeWindow].widget, gdb->type() == GDB);
-    set_sensitive(view_menu[ExecWindow].widget, gdb->has_redirection());
+    set_sensitive(view_menu[ExecWindow].widget, exec_window_available());
 }
 
 static void gdbUpdateViewsCB(Widget w, XtPointer client_data, 
@@ -7337,10 +7341,6 @@ static void setup_options()
     set_sensitive(refer_sources_w,  gdb->type() != GDB);
 
     set_sensitive(edit_watchpoints_w, gdb->has_watch_command() != 0);
-
-    set_sensitive(command_separate_exec_window_w, gdb->has_redirection());
-    set_sensitive(source_separate_exec_window_w,  gdb->has_redirection());
-    set_sensitive(data_separate_exec_window_w,    gdb->has_redirection());
 
     bool have_core = gdb->has_core_files();
     set_sensitive(command_file_menu[FileItems::OpenCore].widget,    have_core);

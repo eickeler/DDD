@@ -774,15 +774,32 @@ void reset_exec_tty()
     set_buffer_gdb_output();
 }
 
+// The program input/output can only go to a local terminal window if
+// the program runs locally.  A terminal window on a remote host would
+// need X11 forwarding, which is too fragile.
+static bool exec_remote_target = false;
+
+bool exec_window_available()
+{
+    return gdb != 0 && gdb->has_redirection()
+	&& !remote_gdb() && !exec_remote_target;
+}
+
+void set_exec_remote_target(bool connected)
+{
+    exec_remote_target = connected;
+    update_options();
+}
+
 // Raise execution TTY with command COMMAND.
 void startup_exec_tty(string& command, Widget origin)
 {
     bool started = false;
 
     if (app_data.separate_exec_window 
+        && exec_window_available()
         && separate_tty_pid >= 0
-        && can_do_gdb_command()
-        && gdb->has_redirection())
+        && can_do_gdb_command())
     {
         // Launch separate tty if not running
         launch_separate_tty(separate_tty_name, 
@@ -818,8 +835,10 @@ void startup_exec_tty(string& command, Widget origin)
         // Tell GDB not to redirect its process I/O
         unredirect_process(command);
 
-        // deactivate external tty in appdata
-        app_data.separate_exec_window = false;
+        // deactivate external tty in appdata (but keep the user's
+        // preference in remote mode)
+        if (exec_window_available())
+            app_data.separate_exec_window = false;
     }
 
     if (!command.empty())

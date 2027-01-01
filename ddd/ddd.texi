@@ -2716,12 +2716,19 @@ which some debuggers, such as @command{bashdb}, require.   Before starting the d
 the remote host (default: @samp{stty -echo -onlcr}).
 
 @item
-To run the remote program, @DDD{} invokes an @samp{xterm} terminal
-emulator on the remote host.  With @command{ssh}, @DDD{} requests X11
-forwarding (@option{-X}) for this terminal.  If the remote host cannot
-invoke @samp{xterm}, or does not have access to your X display, start
-@DDD{} with the @option{--no-exec-window} option.  The program
-input/output will then go through the @DDD{} debugger console.
+There is no separate execution window in remote mode; the program
+input/output goes through the @DDD{} debugger console.  With
+@option{--rhost}, @DDD{} requests X11 forwarding (@option{-X}), so that
+the remote program can open windows on your display.
+
+@item
+In remote mode, @DDD{} uses @GDB{} as inferior debugger, unless you
+give a debugger option such as @option{--bashdb} or @option{--perl}.
+
+@item
+Plotting is not available in remote mode, since @DDD{} exchanges the
+plot data through local files.  To plot, debug with gdbserver
+instead.
 
 @item
 In remote mode, all sources are loaded from the remote host; file
