@@ -5338,14 +5338,11 @@ static std::ostream& operator<< (std::ostream& os, ProgramLanguage lang)
     case LANGUAGE_ADA:     os << "Ada";           break;
     case LANGUAGE_BASH:    os << "Bash";          break;
     case LANGUAGE_C:       os << "C/C++";         break;
-    case LANGUAGE_CHILL:   os << "Chill";         break;
     case LANGUAGE_FORTRAN: os << "Fortran";       break;
-    case LANGUAGE_JAVA:    os << "Java";          break;
     case LANGUAGE_MAKE:    os << "GNU Make";      break;
     case LANGUAGE_PASCAL:  os << "Pascal/Modula"; break;
     case LANGUAGE_PERL:    os << "Perl";          break;
-    case LANGUAGE_PHP:     os << "PHP";           break;
-    case LANGUAGE_PYTHON:  os << "Python";        break;
+    case LANGUAGE_ZSH:     os << "Zsh";           break;
     case LANGUAGE_OTHER:   os << "(unknown)";     break;
     }
 

@@ -135,6 +135,13 @@ GDBAgent *new_gdb(DebuggerType type,
 	gdb = GDBAgent::Create (app_context, gdb_call, type);
     }
 
+    // `zshdb' speaks the Bash debugger protocol, but debugs Zsh
+    if (type == BASH && shell_variant_name(app_data.debugger_command) != 0)
+    {
+	gdb->title("Zsh");
+	gdb->program_language(LANGUAGE_ZSH);
+    }
+
     // Set up Agent resources
     switch (app_data.block_tty_input)
     {

@@ -1414,8 +1414,8 @@ string GDBAgent::dereferenced_expr(const string& expr) const
 	return prepend_prefix("*", expr);
 
     case LANGUAGE_BASH:
+    case LANGUAGE_ZSH:
     case LANGUAGE_MAKE:
-    case LANGUAGE_PHP:
     case LANGUAGE_PERL:
 	// Perl has three `dereferencing' operators, depending on the
 	// type of reference.  The `deref()' function provides a
@@ -1426,28 +1426,12 @@ string GDBAgent::dereferenced_expr(const string& expr) const
 	// GDB prints dereferenced pointers as `**X', but accepts them as `*X'.
 	return prepend_prefix("*", expr);
 
-    case LANGUAGE_JAVA:
-	if (type() == GDB)
-	{
-	    // GDB dereferences JAVA references by prepending `*'
-	    return prepend_prefix("*", expr);
-	}
-
-	// JDB (and others?) dereference automatically
-	return expr;
-
-    case LANGUAGE_CHILL:
-	return append_suffix(expr, "->");
-
     case LANGUAGE_PASCAL:
 	return append_suffix(expr, "^");
 
     case LANGUAGE_ADA:
 	// GDB 4.16.gnat.1.13 prepends `*' as in C
 	return prepend_prefix("*", expr);
-
-    case LANGUAGE_PYTHON:
-	return "";		// No such thing in Python/PYDB
 
     case LANGUAGE_OTHER:
 	return expr;		// All other languages
@@ -1470,23 +1454,14 @@ string GDBAgent::address_expr(string expr) const
     case LANGUAGE_PASCAL:
 	return "ADR(" + expr + ")"; // Modula-2 address operator
 
-    case LANGUAGE_CHILL:	// FIXME: untested.
-	return prepend_prefix("->", expr);
-
     case LANGUAGE_FORTRAN:
 	return prepend_prefix("&", expr);
 
-    case LANGUAGE_JAVA:
-	return "";		// Not supported in GDB
-
-    case LANGUAGE_PYTHON:
-	return "";		// Not supported in Python
-
     case LANGUAGE_BASH:
+    case LANGUAGE_ZSH:
     case LANGUAGE_MAKE:
-    case LANGUAGE_PHP:          // Is this right? 
     case LANGUAGE_PERL:
-	return "";		// No such thing in bash/make/Perl
+	return "";		// No such thing in bash/zsh/make/Perl
 
     case LANGUAGE_ADA:
 	return "";		// Not supported in GNAT/Ada
@@ -1514,6 +1489,7 @@ string GDBAgent::index_expr(const string& expr, const string& index) const
 	    return expr + "[" + index + "]";
 
     case LANGUAGE_BASH:
+    case LANGUAGE_ZSH:
       return "${" + expr + "[" + index + "]}";
 
     // Not sure if this is really right.
@@ -1535,17 +1511,14 @@ int GDBAgent::default_index_base() const
     {
     case LANGUAGE_FORTRAN:
     case LANGUAGE_PASCAL:
-    case LANGUAGE_CHILL:
+    case LANGUAGE_ZSH:		// Unless the KSH_ARRAYS option is set
 	return 1;
 
     case LANGUAGE_ADA:
     case LANGUAGE_BASH:
     case LANGUAGE_C:
-    case LANGUAGE_JAVA:
     case LANGUAGE_MAKE:
     case LANGUAGE_PERL:
-    case LANGUAGE_PHP:
-    case LANGUAGE_PYTHON:
     case LANGUAGE_OTHER:
 	return 0;
     }
@@ -1560,17 +1533,12 @@ string GDBAgent::member_separator() const
     {
     case LANGUAGE_FORTRAN:
     case LANGUAGE_PASCAL:
-    case LANGUAGE_CHILL:
     case LANGUAGE_C:
-    case LANGUAGE_PYTHON:
     case LANGUAGE_OTHER:
-    case LANGUAGE_PHP:
 	return " = ";
 
-    case LANGUAGE_JAVA:
-	return ": ";
-
     case LANGUAGE_BASH:
+    case LANGUAGE_ZSH:
     case LANGUAGE_MAKE:   // Might consider members of archives. Or target stem
         return "";
 
@@ -1586,14 +1554,11 @@ void GDBAgent::normalize_address(string& addr) const
 {
     // In C, hexadecimal integers are specified by a leading "0x".
     // In Modula-2, hexadecimal integers are specified by a trailing "H".
-    // In Chill, hexadecimal integers are specified by a leading "H'".
     addr.downcase();
     if (addr.contains("0", 0))
 	addr = addr.after("0");
     if (addr.contains("x", 0))
 	addr = addr.after("x");
-    if (addr.contains("h'", 0))
-	addr = addr.after("h'");
     if (addr.contains("h", -1))
 	addr = addr.before(int(addr.length()) - 1);
 
@@ -1605,17 +1570,11 @@ void GDBAgent::normalize_address(string& addr) const
 	case LANGUAGE_BASH:
 	case LANGUAGE_C:
 	case LANGUAGE_FORTRAN:
-	case LANGUAGE_JAVA:
 	case LANGUAGE_MAKE:
 	case LANGUAGE_PERL:
-	case LANGUAGE_PHP:
-	case LANGUAGE_PYTHON:
+	case LANGUAGE_ZSH:
 	case LANGUAGE_OTHER:
 	    addr.prepend("0x");
-	    break;
-
-	case LANGUAGE_CHILL:
-	    addr = "H'0" + upcase(addr);
 	    break;
 
 	case LANGUAGE_PASCAL:
@@ -1687,17 +1646,14 @@ ProgramLanguage GDBAgent::program_language(string text)
 	{ "bash",    LANGUAGE_BASH },
 	{ "c",       LANGUAGE_C },
 	{ "c++",     LANGUAGE_C },
-	{ "chill",   LANGUAGE_CHILL },
 	{ "fortran", LANGUAGE_FORTRAN },
 	{ "f",       LANGUAGE_FORTRAN }, // F77, F90, F
-	{ "java",    LANGUAGE_JAVA },
 	{ "make",    LANGUAGE_MAKE },
 	{ "modula",  LANGUAGE_PASCAL },
 	{ "m",       LANGUAGE_PASCAL }, // M2, M3 or likewise
 	{ "pascal",  LANGUAGE_PASCAL },
 	{ "perl",    LANGUAGE_PERL },
-	{ "python",  LANGUAGE_PYTHON },
-	{ "php",     LANGUAGE_PHP },
+	{ "zsh",     LANGUAGE_ZSH },
 	{ "auto",    LANGUAGE_OTHER }  // Keep current language
     };
 

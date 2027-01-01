@@ -2101,7 +2101,7 @@ void SourceView::find_word_bounds (Widget text_w,
     if (endpos >= 0 && endpos < text_len && text[endpos] == '$' &&
         (endpos == 0 || text[endpos - 1] != '$'))
     {
-        if ( gdb->program_language() == LANGUAGE_BASH )
+        if (gdb->shell_language())
         {
             if (endpos + 1 < text_len && text[endpos + 1] == '{')
             {
@@ -2149,7 +2149,7 @@ void SourceView::find_word_bounds (Widget text_w,
             endpos += lineoffset;
             return;
         }
-        else if ( gdb->program_language() == LANGUAGE_BASH &&
+        else if (gdb->shell_language() &&
             endpos < text_len && is_bash_special(text[endpos]) )
         {
             // Found a Bash special variable
@@ -2182,7 +2182,7 @@ void SourceView::find_word_bounds (Widget text_w,
             startpos -= 1;
             break;
         }
-        else if (gdb->program_language() == LANGUAGE_BASH &&
+        else if (gdb->shell_language() &&
                  startpos > 2 && text[startpos - 1] == '{' &&
                  text[startpos - 2] == '$')
         {

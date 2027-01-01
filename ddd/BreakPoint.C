@@ -698,7 +698,6 @@ const string& BreakPoint::false_value()
 X(C_FALSE,"0"),            \
 X(PERL_FALSE,"\"0\""),     \
 X(FORTRAN_FALSE,".FALSE."),\
-X(JAVA_FALSE,"false"),     \
 X(ADA_FALSE,"FALSE")
 
     static
@@ -718,10 +717,9 @@ X(ADA_FALSE,"FALSE")
     switch (gdb->program_language())
     {
     case LANGUAGE_BASH:
+    case LANGUAGE_ZSH:
     case LANGUAGE_C:
-    case LANGUAGE_PHP:
     case LANGUAGE_MAKE:
-    case LANGUAGE_PYTHON:
     case LANGUAGE_OTHER:
 	return Falses[C_FALSE];
 
@@ -734,10 +732,6 @@ X(ADA_FALSE,"FALSE")
     case LANGUAGE_FORTRAN:
 	return Falses[FORTRAN_FALSE];
 
-    case LANGUAGE_JAVA:
-	return Falses[JAVA_FALSE];
-
-    case LANGUAGE_CHILL:	// ?
     case LANGUAGE_PASCAL:
     case LANGUAGE_ADA:
 	return Falses[ADA_FALSE];
@@ -752,8 +746,7 @@ const string& BreakPoint::and_op()
 #define AND_TABLE          \
 X(C_AND," && "),           \
 X(FORTRAN_AND," .AND. "),  \
-X(ADA_AND," AND "),        \
-X(PYTHON_AND," and ")
+X(ADA_AND," AND ")
 
     static
     string const Ands[] =
@@ -774,22 +767,17 @@ X(PYTHON_AND," and ")
     case LANGUAGE_C:
     case LANGUAGE_PERL:
     case LANGUAGE_BASH:
+    case LANGUAGE_ZSH:
     case LANGUAGE_MAKE:
-    case LANGUAGE_JAVA:
-    case LANGUAGE_PHP:
     case LANGUAGE_OTHER:
 	return Ands[C_AND];
 
     case LANGUAGE_FORTRAN:
 	return Ands[FORTRAN_AND];
 
-    case LANGUAGE_CHILL:	// ??
     case LANGUAGE_PASCAL:
     case LANGUAGE_ADA:
 	return Ands[ADA_AND];
-
-    case LANGUAGE_PYTHON:
-	return Ands[PYTHON_AND];
     }
 
     return Ands[C_AND];

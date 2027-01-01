@@ -171,35 +171,10 @@ string GDBAgent_PERL::run_command(string args) const
 
 string GDBAgent_PERL::assign_command(const string& var, const string& expr) const
 {
-    string cmd = "";
-
     if (!var.empty() && !is_perl_prefix(var[0]))
 	return "";		// Cannot set this
 
-    cmd += " " + var + " ";
-
-    switch (program_language())
-    {
-    case LANGUAGE_BASH:
-    case LANGUAGE_C:
-    case LANGUAGE_FORTRAN:
-    case LANGUAGE_JAVA:
-    case LANGUAGE_MAKE:
-    case LANGUAGE_PERL:
-    case LANGUAGE_PHP:
-    case LANGUAGE_PYTHON:	// FIXME: vrbl names can conflict with commands
-    case LANGUAGE_OTHER:
-	cmd += "=";
-	break;
-
-    case LANGUAGE_ADA:
-    case LANGUAGE_PASCAL:
-    case LANGUAGE_CHILL:
-	cmd += ":=";
-	break;
-    }
-
-    return cmd + " " + expr;
+    return " " + var + " = " + expr;
 }
 
 // A PERL hash key can contain spaces. If we try to strip the

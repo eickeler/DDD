@@ -130,7 +130,6 @@ static DispValueType _determine_type (string& valuefull)
 	{
 	case LANGUAGE_PASCAL:
 	case LANGUAGE_ADA:
-	case LANGUAGE_CHILL:
 	{
 	    // Check for keywords introducing a struct (not
 	    // necessarily followed by braces or likewise)
@@ -166,11 +165,6 @@ static DispValueType _determine_type (string& valuefull)
 	{
 	    switch(value[i++])
 	    {
-	    case ':':
-		if (gdb->program_language() == LANGUAGE_JAVA)
-		    return Struct;
-		break;
-
 	    case '=':
 	    {
 		// We have a member.
@@ -475,7 +469,7 @@ static void read_token(const char *value, int& pos)
 	    while (isid(value[pos]))
 		pos++;
 
-	    if (gdb && gdb->program_language() != LANGUAGE_JAVA)
+	    if (gdb)
 	    {
 		string name(value + start, pos - start);
 		if (name == "record")

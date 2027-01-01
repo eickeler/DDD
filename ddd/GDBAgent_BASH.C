@@ -166,35 +166,16 @@ string GDBAgent_BASH::debug_command(const char *program, string args) const
 
 string GDBAgent_BASH::assign_command(const string& var, const string& expr) const
 {
-    string cmd = "eval";
-
-    if (!var.empty() && ! ('$' == var[0]))
+    if (var.empty() || var[0] != '$')
 	return "";		// Cannot set this
 
-    cmd += " " + var + " ";
+    // A shell assignment is `NAME=VALUE': no `$', no blanks around
+    // `='.  `${a[1]}' becomes `a[1]=VALUE'.
+    string name = var.after(0);
+    if (name.contains('{', 0) && name.contains('}', -1))
+	name = name.at(1, name.length() - 2);
 
-    switch (program_language())
-    {
-    case LANGUAGE_BASH:
-    case LANGUAGE_C:
-    case LANGUAGE_FORTRAN:
-    case LANGUAGE_JAVA:
-    case LANGUAGE_MAKE:
-    case LANGUAGE_PERL:
-    case LANGUAGE_PHP:
-    case LANGUAGE_PYTHON:	// FIXME: vrbl names can conflict with commands
-    case LANGUAGE_OTHER:
-	cmd += "=";
-	break;
-
-    case LANGUAGE_ADA:
-    case LANGUAGE_PASCAL:
-    case LANGUAGE_CHILL:
-	cmd += ":=";
-	break;
-    }
-
-    return cmd + " " + expr;
+    return "eval " + name + "=" + expr;
 }
 
 // Parse breakpoint info response

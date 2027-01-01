@@ -245,18 +245,15 @@ string GDBAgent_GDB::assign_command(const string& var, const string& expr) const
     case LANGUAGE_BASH:
     case LANGUAGE_C:
     case LANGUAGE_FORTRAN:
-    case LANGUAGE_JAVA:
     case LANGUAGE_MAKE:
     case LANGUAGE_PERL:
-    case LANGUAGE_PHP:
-    case LANGUAGE_PYTHON:	// FIXME: vrbl names can conflict with commands
+    case LANGUAGE_ZSH:
     case LANGUAGE_OTHER:
 	cmd += "=";
 	break;
 
     case LANGUAGE_ADA:
     case LANGUAGE_PASCAL:
-    case LANGUAGE_CHILL:
 	cmd += ":=";
 	break;
     }

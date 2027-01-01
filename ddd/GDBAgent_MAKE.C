@@ -125,32 +125,14 @@ string GDBAgent_MAKE::debug_command(const char *program, string args) const
 
 string GDBAgent_MAKE::assign_command(const string& var, const string& expr) const
 {
-    string cmd = "set variable";
+    // remake takes `set variable NAME VALUE', with the bare NAME:
+    // `$(NAME)' is not found and `NAME = VALUE' sets NAME to `= VALUE'.
+    string name = var;
+    if ((name.contains("$(", 0) && name.contains(')', -1))
+        || (name.contains("${", 0) && name.contains('}', -1)))
+        name = name.at(2, name.length() - 3);
 
-    cmd += " " + var + " ";
-
-    switch (program_language())
-    {
-    case LANGUAGE_BASH:
-    case LANGUAGE_C:
-    case LANGUAGE_FORTRAN:
-    case LANGUAGE_JAVA:
-    case LANGUAGE_MAKE:
-    case LANGUAGE_PERL:
-    case LANGUAGE_PHP:
-    case LANGUAGE_PYTHON:	// FIXME: vrbl names can conflict with commands
-    case LANGUAGE_OTHER:
-	cmd += "=";
-	break;
-
-    case LANGUAGE_ADA:
-    case LANGUAGE_PASCAL:
-    case LANGUAGE_CHILL:
-	cmd += ":=";
-	break;
-    }
-
-    return cmd + " " + expr;
+    return "set variable " + name + " " + expr;
 }
 
 // Parse breakpoint info response

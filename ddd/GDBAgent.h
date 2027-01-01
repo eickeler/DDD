@@ -70,14 +70,11 @@ enum ProgramLanguage {
     LANGUAGE_ADA,		// Ada (GNAT), as supported by GDB
     LANGUAGE_BASH,		// Bash, as supported by bashdb.
     LANGUAGE_C,			// C-like: C, C++
-    LANGUAGE_CHILL,		// Chill, as supported by GDB.
     LANGUAGE_FORTRAN,		// FORTRAN, as supported by GDB.
-    LANGUAGE_JAVA,		// Java, as supported by GDB.
     LANGUAGE_MAKE,		// Make, as supported by remake.
     LANGUAGE_PASCAL,		// Pascal-like: Pascal, Modula...
     LANGUAGE_PERL,		// Perl, as supported by Perl.
-    LANGUAGE_PHP,		// PHP, as supported by DBG.
-    LANGUAGE_PYTHON,		// Python, as supported by PYDB.
+    LANGUAGE_ZSH,		// Zsh, as supported by zshdb.
     LANGUAGE_OTHER		// Others
 };
 
@@ -277,6 +274,7 @@ public:
     // Resources
     DebuggerType type()       const { return _type; }
     const string title()      const { return _title; }
+    void title(const string& t)     { _title = t; }
     bool isReadyWithPrompt()  const { return state == ReadyWithPrompt; }
     const string& prompt()    const { return last_prompt; }
 
@@ -546,8 +544,14 @@ public:
     // scripting languages.
     bool requires_script_indent() const
     {
-	return program_language() == LANGUAGE_PERL ||
-	    program_language() == LANGUAGE_PYTHON;
+	return program_language() == LANGUAGE_PERL;
+    }
+
+    // True for shell languages (Bash, Zsh): `$NAME' and `${NAME}'
+    // are variables.
+    bool shell_language() const
+    {
+	return program_language() == LANGUAGE_BASH || program_language() == LANGUAGE_ZSH;
     }
 
     // True if we are recording commands
